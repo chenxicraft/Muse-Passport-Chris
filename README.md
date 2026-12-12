@@ -40,7 +40,7 @@ curl -fsSLo passport-install.py https://raw.githubusercontent.com/chenxicraft/mu
 [在 Android 手机上下载 APK](https://github.com/chenxicraft/muse-passport/releases/latest/download/Muse-Passport.apk)并安装。
 
 <details>
-<summary>用电脑一键安装 APK</summary>
+<summary>你还可以选择用电脑一键安装 APK</summary>
 
 Android 手机通过 USB 接到电脑，开启 USB 调试并允许这台电脑。
 
