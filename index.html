@@ -55,6 +55,11 @@ small{color:#405b5d}footer{margin:18px 0 0}
 <section id="android">
   <div class="number">步骤 2</div><h2>安装 App 并连接 Muse</h2>
   <div class="actions"><a href="android/b0be849a499c4dd79b0b6d9d54c6b9145eb7d72c8320633605b4cc528653931a.apk">下载 Android APK</a><small>App 1.0.23</small></div>
+  <details><summary>用电脑一键安装 APK</summary>
+  <p>通过 USB 连接手机，开启 USB 调试并允许这台电脑。</p>
+  <pre id="app">curl -fsSLo passport-install.py https://raw.githubusercontent.com/chenxicraft/muse-passport/main/tools/install.py &amp;&amp; python3 passport-install.py --app</pre>
+  <div class="actions"><button data-copy="app">复制 App 安装命令</button></div>
+  </details>
   <h3>连接 Passport 蓝牙</h3>
   <ol>
     <li>在 Android 手机上安装并打开 Muse Passport，点「连接设备」。</li>
@@ -75,11 +80,6 @@ small{color:#405b5d}footer{margin:18px 0 0}
     <li>打开<strong>官方 Muse App</strong>，进入「设置」→「设备」，开启「开发者模式」并点「添加设备」，选择自己的 <code>MuseGadget-…</code>。如果 Passport 提示确认，在设备上按一下中键。</li>
   </ol>
   <p>Muse Passport 显示绿色连接状态后，按住中键说一句话，松手发送，确认 Passport 收到回复。</p>
-  <details><summary>用电脑一键安装 APK</summary>
-  <p>通过 USB 连接手机，开启 USB 调试并允许这台电脑。</p>
-  <pre id="app">curl -fsSLo passport-install.py https://raw.githubusercontent.com/chenxicraft/muse-passport/main/tools/install.py &amp;&amp; python3 passport-install.py --app</pre>
-  <div class="actions"><button data-copy="app">复制 App 安装命令</button></div>
-  </details>
 </section>
 <section id="updates">
   <div class="number">按需使用</div><h2>更新 App 和 Passport</h2>
