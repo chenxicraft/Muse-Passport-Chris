@@ -23,7 +23,7 @@
 ```
 
 <details>
-<summary>在终端手动刷机</summary>
+<summary>你还可以选择在终端手动刷机</summary>
 
 在装有 Python 3.10 或以上的 macOS 或 Linux 电脑上运行命令，按提示输入实际串口。
 
