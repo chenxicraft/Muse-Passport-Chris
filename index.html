@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Muse Passport</title>
+<title>Muse-Passport-Chris</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#edf4f2;color:#162c33;font:16px/1.55 system-ui,sans-serif}
 main{max-width:1100px;margin:auto;padding:44px 26px}
@@ -30,7 +30,7 @@ small{color:#405b5d}footer{margin:18px 0 0}
 <body>
 <main>
 <header>
-  <h1>Muse Passport</h1>
+  <h1>Muse-Passport-Chris</h1>
   <p>为 FoloToy AI Passport 安装桥接固件，用 Android 语音转写和查看 Muse 回复。</p>
 </header>
 <nav class="flow" aria-label="快速开始">
@@ -42,22 +42,22 @@ small{color:#405b5d}footer{margin:18px 0 0}
   <div class="number">步骤 1</div><h2>一键刷入固件</h2>
   <p>用 USB 数据线把 FoloToy AI Passport（ESP32-C3）接到电脑，然后把这段话发给这台电脑上的 Codex。</p>
   <pre id="codex-flash">请帮我通过 USB 给 FoloToy AI Passport（ESP32-C3）刷入最新的 Muse Passport 公开版固件。
-请按这份指南操作：https://raw.githubusercontent.com/chenxicraft/muse-passport/main/skills/muse-passport-quickstart/SKILL.md
+请按这份指南操作：https://raw.githubusercontent.com/chenxicraft/Muse-Passport-Chris/main/skills/muse-passport-quickstart/SKILL.md
 直接使用 GitHub 发布的固件，无需克隆或下载源码。请先识别 USB 串口，等我确认设备后再刷入。</pre>
   <div class="actions"><button data-copy="codex-flash">复制给 Codex</button></div>
   <details>
     <summary>你还可以选择在终端手动刷机</summary>
     <p>在装有 Python 3.10 或以上的 macOS 或 Linux 电脑上运行命令，按提示输入实际串口。</p>
-  <pre id="flash">curl -fsSLo passport-install.py https://raw.githubusercontent.com/chenxicraft/muse-passport/main/tools/install.py &amp;&amp; python3 passport-install.py --firmware</pre>
-  <div class="actions"><button data-copy="flash">复制刷机命令</button><a href="https://github.com/chenxicraft/muse-passport/releases/latest/download/Passport-USB.zip">下载 USB 刷机包</a><small>固件 1.0.5-ota.21</small></div>
+  <pre id="flash">curl -fsSLo passport-install.py https://raw.githubusercontent.com/chenxicraft/Muse-Passport-Chris/main/tools/install.py &amp;&amp; python3 passport-install.py --firmware</pre>
+  <div class="actions"><button data-copy="flash">复制刷机命令</button><a href="https://github.com/chenxicraft/Muse-Passport-Chris/releases/latest/download/Passport-USB.zip">下载 USB 刷机包</a><small>固件 1.0.5-ota.22</small></div>
   </details>
 </section>
 <section id="android">
   <div class="number">步骤 2</div><h2>安装 App 并连接 Muse</h2>
-  <div class="actions"><a href="android/b0be849a499c4dd79b0b6d9d54c6b9145eb7d72c8320633605b4cc528653931a.apk">下载 Android APK</a><small>App 1.0.23</small></div>
+  <div class="actions"><a href="android/724fdabe764be6b4e10f7d149854bdfb4a1d2e424310e5b093fc530fc843d0f8.apk">下载 Android APK</a><small>App 1.0.24</small></div>
   <details><summary>你还可以选择用电脑一键安装 APK</summary>
   <p>通过 USB 连接手机，开启 USB 调试并允许这台电脑。</p>
-  <pre id="app">curl -fsSLo passport-install.py https://raw.githubusercontent.com/chenxicraft/muse-passport/main/tools/install.py &amp;&amp; python3 passport-install.py --app</pre>
+  <pre id="app">curl -fsSLo passport-install.py https://raw.githubusercontent.com/chenxicraft/Muse-Passport-Chris/main/tools/install.py &amp;&amp; python3 passport-install.py --app</pre>
   <div class="actions"><button data-copy="app">复制 App 安装命令</button></div>
   </details>
   <h3>连接 Passport 蓝牙</h3>
@@ -88,12 +88,16 @@ small{color:#405b5d}footer{margin:18px 0 0}
   <details>
     <summary>一键部署自己的更新站</summary>
     <p>在装有 Python 3 和 Docker Compose 的服务器，把示例域名换成自己的域名。</p>
-    <pre id="deploy">curl -fsSLo deploy.py https://raw.githubusercontent.com/chenxicraft/muse-passport/main/server/deploy.py &amp;&amp; python3 deploy.py --domain updates.example.org</pre>
-    <div class="actions"><button data-copy="deploy">复制部署命令</button><a href="https://github.com/chenxicraft/muse-passport/blob/main/docs/DEPLOY.md">完整部署说明</a><a href="https://github.com/chenxicraft/muse-passport/releases/latest/download/passport-site.tar.gz">下载配套签名更新包</a></div>
+    <pre id="deploy">curl -fsSLo deploy.py https://raw.githubusercontent.com/chenxicraft/Muse-Passport-Chris/main/server/deploy.py &amp;&amp; python3 deploy.py --domain updates.example.org</pre>
+    <div class="actions"><button data-copy="deploy">复制部署命令</button><a href="https://github.com/chenxicraft/Muse-Passport-Chris/blob/main/docs/DEPLOY.md">完整部署说明</a><a href="https://github.com/chenxicraft/Muse-Passport-Chris/releases/latest/download/passport-site.tar.gz">下载配套签名更新包</a></div>
   </details>
 </section>
 <section id="usage">
   <h2>使用说明</h2>
+  <div class="screens">
+    <figure><img src="guide/firmware-home.png" alt="Passport 固件首页，显示 Muse 头像和名称" loading="lazy"><figcaption>Passport 首页</figcaption></figure>
+    <figure><img src="guide/firmware-reply.png" alt="Passport 回复页，Muse 头像位于回复气泡左侧" loading="lazy"><figcaption>Passport 回复页</figcaption></figure>
+  </div>
   <ul>
     <li><strong>按住中键，松手发送。</strong>手机离线转写录音，将文字发给 Muse。</li>
     <li><strong>按上键或下键打开对话。</strong>进入对话后，上键看较早内容，下键看较新内容。</li>
@@ -102,7 +106,7 @@ small{color:#405b5d}footer{margin:18px 0 0}
   <p>想提高转写准确率，可在 Muse Passport 首页打开「语音识别模型」并下载高精度模型（约 240 MB）。下载完成后可离线使用。</p>
   <p>如果蓝牙已连接但 Muse 未连接，先打开一次官方 Muse App，再回到 Muse Passport 重试。首次使用时，确认已保存同一账号的 <a href="#sdk-token">SDK Token</a>，并在官方 Muse App 里添加了设备。</p>
 </section>
-<footer><a href="https://github.com/chenxicraft/muse-passport">GitHub 源码与文档</a></footer>
+<footer><a href="https://github.com/chenxicraft/Muse-Passport-Chris">GitHub 源码与文档</a></footer>
 </main>
 <script>
 for (const button of document.querySelectorAll("[data-copy]")) {

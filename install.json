@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "board": "folotoy-passport-esp32c3",
-  "version": "1.0.5-ota.21",
+  "version": "1.0.5-ota.22",
   "files": {
     "bootloader.bin": {
       "size": 21392,
@@ -16,8 +16,8 @@
       "sha256": "7d2c7ac4888bfd75cd5f56e8d61f69595121183afc81556c876732fd3782c62f"
     },
     "muse-gadget.bin": {
-      "size": 3018752,
-      "sha256": "624fcdc914d36cce7a26fd2e4112a38c56b81cc5ae0a9c0fa7952a780718724d"
+      "size": 3215360,
+      "sha256": "24d7cdd8e5c6970fafdba3af0022a7199359878b49d9fde336fd3f9e9fb1807c"
     }
   }
 }

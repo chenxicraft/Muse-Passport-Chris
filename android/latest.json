@@ -1,12 +1,13 @@
 {
   "package": "org.musepassport.companion",
-  "versionCode": 32,
-  "version": "1.0.23",
-  "apkPath": "android/b0be849a499c4dd79b0b6d9d54c6b9145eb7d72c8320633605b4cc528653931a.apk",
-  "sha256": "b0be849a499c4dd79b0b6d9d54c6b9145eb7d72c8320633605b4cc528653931a",
-  "size": 96878515,
+  "versionCode": 33,
+  "version": "1.0.24",
+  "apkPath": "android/724fdabe764be6b4e10f7d149854bdfb4a1d2e424310e5b093fc530fc843d0f8.apk",
+  "sha256": "724fdabe764be6b4e10f7d149854bdfb4a1d2e424310e5b093fc530fc843d0f8",
+  "size": 97055083,
   "signedManifest": "android/latest.bin",
   "notes": [
-    "公开安装包内置 GitHub 更新地址。"
+    "公开版头像和桌面图标采用 Muse 形象。",
+    "公开更新服务迁移到 Muse-Passport-Chris。"
   ]
 }
