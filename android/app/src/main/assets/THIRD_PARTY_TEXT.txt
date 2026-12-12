@@ -1,0 +1,13 @@
+Custom text edition of Muse Passport, based on https://github.com/FalkoWing/muse-passport.
+Original project and modifications are under Apache License 2.0; avatar retains its upstream license.
+
+Vosk API 0.3.75: https://github.com/alphacep/vosk-api (Apache 2.0).
+Chinese model vosk-model-small-cn-0.22: https://alphacephei.com/vosk/models (Apache 2.0).
+JNA 5.18.1: https://github.com/java-native-access/jna (Apache 2.0 / LGPL 2.1 or later).
+The Vosk model is unmodified. Recording audio is decoded and transcribed on the phone.
+
+Sherpa-ONNX 1.12.21: https://github.com/k2-fsa/sherpa-onnx (Apache 2.0).
+ONNX Runtime: https://github.com/microsoft/onnxruntime (MIT).
+Optional local model: SenseVoiceSmall by FunAudioLLM and Alibaba Group, int8 ONNX conversion by k2-fsa.
+Model source: https://github.com/FunAudioLLM/SenseVoice
+Model agreement: https://github.com/modelscope/FunASR/blob/main/MODEL_LICENSE

@@ -1,0 +1,817 @@
+/* Modified for Muse Passport community integration, 2026-10-04. */
+/*
+ * Copyright (c) Meta Platforms, Inc. and affiliates.
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+#include "muse_menu.h"
+
+#include <stdio.h>
+#include <string.h>
+
+#include "esp_app_desc.h"
+#include "esp_log.h"
+#include "esp_timer.h"
+#include "freertos/FreeRTOS.h"
+#include "freertos/queue.h"
+
+#include "muse_battery.h"
+#include "muse_ble.h"
+#include "muse_board.h"
+#include "muse_chat.h"
+#include "muse_input.h"
+#include "muse_link.h"
+#include "muse_settings.h"
+#include "muse_state.h"
+#include "muse_locale.h"
+#include "muse_text.h"
+#include "muse_voice.h"
+#include "muse_passport_reader.h"
+#include "muse_wifi.h"
+#if CONFIG_MUSE_BOARD_FOLOTOY_PASSPORT
+#include "bsp_display.h"
+#include "passport_battery_usage.h"
+#endif
+
+static const char *TAG = "muse_menu";
+
+#if CONFIG_MUSE_BOARD_FOLOTOY_PASSPORT
+#define COLOR_BG 0x000000
+#define COLOR_TEXT 0xf5f2ee
+#define COLOR_DIM 0xa5a1a1
+#define COLOR_ACCENT 0xcbb6dd
+#define COLOR_SELECTED 0x28232b
+#define COLOR_RULE 0x383239
+#define COLOR_DANGER 0xff9b9f
+#else
+#define COLOR_BG 0x000000
+#define COLOR_TEXT 0xf2efff
+#define COLOR_DIM 0x8b84a8
+#define COLOR_ACCENT 0xa77dff
+#define COLOR_SELECTED 0x2e2552
+#define COLOR_RULE 0x2a2345
+#define COLOR_DANGER 0xff5c5c
+#endif
+
+/* 128 px screens want a smaller face than the 14 px every board has. */
+#if LV_FONT_MONTSERRAT_12
+#define FONT_COMPACT (&lv_font_montserrat_12)
+#else
+#define FONT_COMPACT (&lv_font_montserrat_14)
+#endif
+
+#define IDLE_CLOSE_S 30.0f      /* back to the face if left alone */
+#define REFRESH_S 0.25f
+
+/*
+ * One list, stepped through with Down and acted on with Select. Settings
+ * cycle through a few values on each Select (wrapping around), so nothing
+ * needs a long press or a third button.
+ */
+typedef enum {
+    ITEM_CLOSE,
+    ITEM_VOLUME,
+    ITEM_SPEAKER,
+    ITEM_FOLLOW,
+    ITEM_BRIGHTNESS,
+    ITEM_MIC,
+    ITEM_SLEEP,
+    ITEM_PHONE,
+    ITEM_WIFI,
+    ITEM_INFO,
+    ITEM_BATTERY,
+    ITEM_RESET,
+    ITEM_SLEEP_NOW,
+    ITEM_POWER,
+    ITEM_COUNT,
+} item_t;
+
+static const char *const ITEM_NAMES[ITEM_COUNT] = {
+#if CONFIG_MUSE_PHONE_BRIDGE
+    [ITEM_VOLUME] = MUSE_UI_TEXT("Alert volume", "提醒音量"),
+    [ITEM_SPEAKER] = MUSE_UI_TEXT("Speaker", "回复朗读"),
+#else
+    [ITEM_VOLUME] = MUSE_UI_TEXT("Volume", "提示音量"),
+    [ITEM_SPEAKER] = MUSE_UI_TEXT("Speaker", "扬声器"),
+#endif
+    [ITEM_BRIGHTNESS] = MUSE_UI_TEXT("Brightness", "屏幕亮度"),
+    [ITEM_FOLLOW] = MUSE_UI_TEXT("Follow speech", "跟随朗读"),
+    [ITEM_MIC] = MUSE_UI_TEXT("Mic gain", "麦克风增益"),
+    [ITEM_SLEEP] = MUSE_UI_TEXT("Auto-sleep", "自动熄屏"),
+    [ITEM_PHONE] = MUSE_UI_TEXT("Phone setup", "蓝牙设置"),
+    [ITEM_WIFI] = "Wi-Fi",
+    [ITEM_INFO] = MUSE_UI_TEXT("Status", "连接状态"),
+#if CONFIG_MUSE_BOARD_FOLOTOY_PASSPORT
+    [ITEM_BATTERY] = "电量统计",
+#else
+    [ITEM_BATTERY] = MUSE_UI_TEXT("Battery", "电池"),
+#endif
+    [ITEM_RESET] = MUSE_UI_TEXT("Reset pairing", "重新配置"),
+    [ITEM_SLEEP_NOW] = MUSE_UI_TEXT("Screen off", "立即熄屏"),
+    [ITEM_POWER] = MUSE_UI_TEXT("Power off", "关机"),
+    [ITEM_CLOSE] = MUSE_UI_TEXT("Exit settings", "退出设置"),
+};
+
+/* What the talk button does on each row. */
+#if !CONFIG_MUSE_BOARD_FOLOTOY_PASSPORT
+static const char *const ITEM_ACTIONS[ITEM_COUNT] = {
+    [ITEM_VOLUME] = MUSE_UI_TEXT("Change", "调整"),
+    [ITEM_SPEAKER] = MUSE_UI_TEXT("Toggle", "切换"),
+    [ITEM_FOLLOW] = MUSE_UI_TEXT("Resume", "恢复"),
+    [ITEM_BRIGHTNESS] = MUSE_UI_TEXT("Change", "调整"),
+    [ITEM_MIC] = MUSE_UI_TEXT("Change", "调整"),
+    [ITEM_SLEEP] = MUSE_UI_TEXT("Change", "调整"),
+    [ITEM_PHONE] = MUSE_UI_TEXT("Toggle", "切换"),
+    [ITEM_WIFI] = MUSE_UI_TEXT("Toggle", "切换"),
+    [ITEM_INFO] = MUSE_UI_TEXT("Open", "查看"),
+    [ITEM_BATTERY] = MUSE_UI_TEXT("Open", "查看"),
+    [ITEM_RESET] = MUSE_UI_TEXT("Select", "确认"),
+    [ITEM_SLEEP_NOW] = MUSE_UI_TEXT("Select", "确认"),
+    [ITEM_POWER] = MUSE_UI_TEXT("Select", "确认"),
+    [ITEM_CLOSE] = MUSE_UI_TEXT("Close", "关闭"),
+};
+#endif
+
+/* Ascending; Select moves to the next one and wraps. */
+static const int VOLUME_STEPS[] = { 0, 10, 25, 40, 55, 70, 85, 100 };
+static const int BRIGHT_STEPS[] = { 10, 25, 50, 75, 100 };
+static const int GAIN_STEPS[] = { 0, 6, 12, 18, 24, 30, 36 };
+static const int SLEEP_STEPS[] = { 0, 10, 30, 60, 120, 300, 600 };
+static const char *const SLEEP_NAMES[] = { MUSE_UI_TEXT("Never", "不熄屏"), MUSE_UI_TEXT("10 s", "10 秒"), MUSE_UI_TEXT("30 s", "30 秒"), MUSE_UI_TEXT("1 min", "1 分钟"), MUSE_UI_TEXT("2 min", "2 分钟"), MUSE_UI_TEXT("5 min", "5 分钟"), MUSE_UI_TEXT("10 min", "10 分钟") };
+#define COUNT(a) ((int)(sizeof(a) / sizeof((a)[0])))
+
+typedef enum {
+    VIEW_CLOSED,
+    VIEW_LIST,
+    VIEW_STATUS,
+    VIEW_BATTERY,
+    VIEW_POWER,
+    VIEW_RESET,
+} view_t;
+
+static QueueHandle_t s_keys;
+static volatile bool s_open;
+static view_t s_view;
+static int s_sel;
+static int s_shown_sel = -1;
+static int s_item_row[ITEM_COUNT];
+static int s_first;             /* top visible row */
+static int s_visible_rows;
+static int s_row_h;
+static float s_last_key;
+static float s_next_refresh;
+static int64_t s_batt_shown_us;   /* the battery page reads the PM stats, so once a second */
+
+static lv_obj_t *s_root;
+static lv_obj_t *s_title;
+static lv_obj_t *s_list;
+static lv_obj_t *s_rows[ITEM_COUNT];
+static lv_obj_t *s_values[ITEM_COUNT];
+static lv_obj_t *s_page;        /* detail and confirmation text */
+static lv_obj_t *s_hint_down;
+static lv_obj_t *s_hint_select;
+static const char *s_down_text;
+#if CONFIG_MUSE_BOARD_FOLOTOY_PASSPORT
+static lv_obj_t *s_hint_up;
+static lv_obj_t *s_confirm_choices[2];
+static bool s_confirm_selected;
+#endif
+
+static lv_obj_t *label(lv_obj_t *parent, const lv_font_t *font, uint32_t color, const char *text)
+{
+    lv_obj_t *l = lv_label_create(parent);
+    lv_obj_set_style_text_font(l, font, 0);
+    lv_obj_set_style_text_color(l, lv_color_hex(color), 0);
+    lv_label_set_text(l, text);
+    return l;
+}
+
+static void set_text(lv_obj_t *l, const char *text)
+{
+    if (strcmp(lv_label_get_text(l), text) != 0) {
+        lv_label_set_text(l, text);
+    }
+}
+
+static int next_step(const int *steps, int n, int cur)
+{
+    int i = -1;
+    while (i + 1 < n && steps[i + 1] <= cur) {
+        i++;
+    }
+    return steps[(i + 1) % n];
+}
+
+static const char *sleep_name(int secs)
+{
+    for (int i = 0; i < COUNT(SLEEP_STEPS); i++) {
+        if (SLEEP_STEPS[i] == secs) {
+            return SLEEP_NAMES[i];
+        }
+    }
+    return MUSE_UI_TEXT("Custom", "自定义");
+}
+
+static void value_text(int item, char *buf, size_t n)
+{
+    static const char *const WIFI_VALUES[] = { MUSE_UI_TEXT("Off", "关闭"), MUSE_UI_TEXT("Not set", "未设置"), MUSE_UI_TEXT("Joining", "连接中"), MUSE_UI_TEXT("On", "开启"), MUSE_UI_TEXT("Failed", "连接失败"), MUSE_UI_TEXT("Not found", "未找到") };
+    muse_wifi_status_t w;
+    muse_power_t p;
+
+    switch (item) {
+    case ITEM_VOLUME:
+        snprintf(buf, n, "%d%%", muse_settings_volume());
+        break;
+    case ITEM_SPEAKER:
+        strlcpy(buf, muse_settings_speaker_on() ? MUSE_UI_TEXT("On", "开启") : MUSE_UI_TEXT("Off", "关闭"), n);
+        break;
+    case ITEM_BRIGHTNESS:
+        snprintf(buf, n, "%d%%", muse_settings_brightness());
+        break;
+    case ITEM_FOLLOW:
+        strlcpy(buf, !muse_link_speech_follow_ready() ? "未就绪"
+                    : muse_passport_reader_following() ? "跟随" : "手动", n);
+        break;
+    case ITEM_MIC:
+        snprintf(buf, n, "%d dB", muse_settings_mic_gain());
+        break;
+    case ITEM_SLEEP:
+        strlcpy(buf, sleep_name(muse_settings_sleep_s()), n);
+        break;
+    case ITEM_PHONE:
+        strlcpy(buf, muse_settings_ble_on() ? MUSE_UI_TEXT("On", "开启") : MUSE_UI_TEXT("Off", "关闭"), n);
+        break;
+    case ITEM_WIFI:
+        muse_wifi_status(&w);
+        strlcpy(buf, WIFI_VALUES[w.state], n);
+        break;
+    case ITEM_BATTERY:
+        p = muse_state_power();
+        if (p.usb || p.battery_pct < 0) {
+            strlcpy(buf, "USB", n);
+        } else {
+            snprintf(buf, n, "%d%%", p.battery_pct);
+        }
+        break;
+    default:
+        buf[0] = '\0';
+        break;
+    }
+}
+
+static void status_text(char *buf, size_t n)
+{
+    muse_wifi_status_t w;
+    muse_wifi_status(&w);
+    muse_hatch_status_t h;
+    muse_hatch_status(&h);
+    muse_ble_status_t b;
+    muse_ble_status(&b);
+    muse_power_t p = muse_state_power();
+
+#if CONFIG_MUSE_PHONE_BRIDGE
+    const char *ble = b.state == MUSE_BLE_CONNECTED ? "已连接" : "未连接";
+    const char *muse = muse_link_req_ready() ? "已连接" : "未连接";
+    snprintf(buf, n, "蓝牙：%s\nMuse：%s\n电量：%d%%\n版本：%s",
+             ble, muse, p.battery_pct, esp_app_get_description()->version);
+#else
+    char batt[16] = "USB";
+    if (p.battery_pct >= 0) {
+        snprintf(batt, sizeof(batt), "%d%%%s", p.battery_pct, p.charging ? " +" : "");
+    }
+    const char *phone = b.state == MUSE_BLE_OFF ? MUSE_UI_TEXT("Off", "关闭") : (b.state == MUSE_BLE_CONNECTED ? MUSE_UI_TEXT("Connected", "已连接") : b.name);
+    snprintf(buf, n, "Wi-Fi %s\nIP    %s\nLink  %s\nMuse  %s\nPhone %s\nPower %s\nVer   %s",
+             w.state == MUSE_WIFI_CONNECTED ? w.ssid : (w.state == MUSE_WIFI_OFF ? "off" : "offline"),
+             w.state == MUSE_WIFI_CONNECTED ? w.ip : "-", muse_link_state_name(muse_link_state()),
+             muse_hatch_state_name(h.state), phone, batt,
+             esp_app_get_description()->version);
+#endif
+    muse_text_to_ascii(buf, n);   /* network and phone names can have curly quotes */
+}
+
+#if CONFIG_MUSE_BOARD_FOLOTOY_PASSPORT
+static void duration_text(char out[24], int64_t secs)
+{
+    unsigned seconds = (unsigned)LV_CLAMP(0, secs, UINT32_MAX);
+    if (seconds >= 3600) snprintf(out, 24, "%u时%02u分", seconds / 3600, seconds / 60 % 60);
+    else snprintf(out, 24, "%u分%02u秒", seconds / 60, seconds % 60);
+}
+
+static void battery_text(char *buf, size_t n)
+{
+    passport_battery_usage_t usage;
+    passport_battery_usage_read(&usage);
+    bool external = usage.manual || usage.usb;
+    set_text(s_hint_up, !usage.started ? "" : usage.manual ? "结束" : usage.usb ? "" : "充电");
+    if (!usage.started) {
+        strlcpy(buf, "正在读取电量记录。", n);
+        return;
+    }
+
+    char remaining[48], elapsed[24], drain[56];
+    if (usage.pct >= 0) snprintf(remaining, sizeof(remaining), "目前剩余 %d%%。", usage.pct);
+    else strlcpy(remaining, "暂时读不到电量。", sizeof(remaining));
+    duration_text(elapsed, usage.battery_secs);
+    int spent = passport_battery_usage_spent(&usage);
+    if (spent < 0) strlcpy(drain, "正在累计耗电。", sizeof(drain));
+    else if (spent == 0) strlcpy(drain, "电量还未下降。", sizeof(drain));
+    else snprintf(drain, sizeof(drain), "电量下降 %d 个百分点。", spent);
+    snprintf(buf, n, "%s%s\n\n使用和待机共 %s。\n%s\n\n充电时段不计入。", remaining,
+             external ? "\n接电中，统计已暂停。" : "", elapsed, drain);
+}
+#else
+static void pm_text(char out[24], int pm)
+{
+    if (pm < 0) {
+        strlcpy(out, "-", 24);
+    } else {
+        snprintf(out, 24, "%d.%d%%", pm / 10, pm % 10);
+    }
+}
+
+/* The battery meter (muse_battery.h), 15 columns wide. */
+static void battery_text(char *buf, size_t n)
+{
+    muse_battery_t b;
+    muse_battery_read(&b);
+    if (!b.started) {
+        strlcpy(buf, MUSE_UI_TEXT("Unplug USB to\nmeasure how\nlong the\nbattery lasts.", "拔下 USB 后\n可记录电池续航。"), n);
+        return;
+    }
+    char t[24], rate[24] = "-", full[24] = "-", wakes[24] = "-", off[24], slept[24], busy[24];
+    int h = (int)(b.secs / 3600), m = (int)(b.secs / 60 % 60), rate10, full_h;
+    if (h) {
+        snprintf(t, sizeof(t), "%dh%02dm", h, m);
+    } else {
+        snprintf(t, sizeof(t), "%dm", m);
+    }
+    if (muse_battery_drain(&b, &rate10, &full_h)) {
+        snprintf(rate, sizeof(rate), "%d.%d%%/h", rate10 / 10, rate10 % 10);
+        snprintf(full, sizeof(full), "~%d h", full_h);
+    }
+    if (b.secs && b.slept_pm >= 0) {
+        int per10 = (int)(b.sleeps * 10LL / b.secs);
+        snprintf(wakes, sizeof(wakes), "%d.%d/s", per10 / 10, per10 % 10);
+    }
+    pm_text(off, b.screen_off_pm);
+    pm_text(slept, b.slept_pm);
+    pm_text(busy, b.busy_pm);
+    snprintf(buf, n, MUSE_UI_TEXT("%s %s\nBatt  %d>%d%%\nRate  %s\nFull  %s\nOff   %s\nSleep %s\nWakes %s\nBusy  %s", "%s %s\n电量 %d>%d%%\n耗电 %s\n续航 %s\n熄屏 %s\n休眠 %s\n唤醒 %s\n忙碌 %s"),
+             b.running ? MUSE_UI_TEXT("On batt", "电池供电") : MUSE_UI_TEXT("Last run", "上次记录"), t, b.pct_start, b.pct_now, rate, full, off, slept, wakes, busy);
+}
+#endif
+
+static void refresh(void)
+{
+    char buf[256];
+    if (s_view == VIEW_LIST) {
+        for (int i = 0; i < ITEM_COUNT; i++) {
+            if (!s_rows[i]) continue;
+            value_text(i, buf, sizeof(buf));
+            set_text(s_values[i], buf);
+        }
+        if (s_sel != s_shown_sel) {
+            for (int i = 0; i < ITEM_COUNT; i++) {
+                if (!s_rows[i]) continue;
+                lv_obj_set_style_bg_opa(s_rows[i], i == s_sel ? LV_OPA_COVER : LV_OPA_TRANSP, 0);
+            }
+            /* Scroll by whole rows so none is ever cut in half. */
+            int row = s_item_row[s_sel];
+            if (row < s_first) {
+                s_first = row;
+            } else if (row >= s_first + s_visible_rows) {
+                s_first = row - s_visible_rows + 1;
+            }
+            lv_obj_scroll_to_y(s_list, s_first * s_row_h, LV_ANIM_OFF);
+#if !CONFIG_MUSE_BOARD_FOLOTOY_PASSPORT
+            set_text(s_hint_select, ITEM_ACTIONS[s_sel]);
+#endif
+            s_shown_sel = s_sel;
+        }
+    } else if (s_view == VIEW_STATUS) {
+        status_text(buf, sizeof(buf));
+        set_text(s_page, buf);
+    } else if (s_view == VIEW_BATTERY) {
+        int64_t now = esp_timer_get_time();
+        if (!s_batt_shown_us || now - s_batt_shown_us >= 1000000) {
+            s_batt_shown_us = now;
+            battery_text(buf, sizeof(buf));
+            set_text(s_page, buf);
+        }
+    }
+}
+
+#if CONFIG_MUSE_BOARD_FOLOTOY_PASSPORT
+static void select_confirmation(bool confirm)
+{
+    s_confirm_selected = confirm;
+    lv_obj_set_style_bg_opa(s_confirm_choices[0], confirm ? LV_OPA_COVER : LV_OPA_TRANSP, 0);
+    lv_obj_set_style_bg_opa(s_confirm_choices[1], confirm ? LV_OPA_TRANSP : LV_OPA_COVER, 0);
+}
+#endif
+
+static void show(view_t view)
+{
+#if CONFIG_MUSE_BOARD_FOLOTOY_PASSPORT
+    if (s_view != VIEW_CLOSED && s_view != view) bsp_lvgl_hide_next_refresh();
+#endif
+    s_view = view;
+    s_shown_sel = -1;
+    s_batt_shown_us = 0;
+    lv_obj_set_flag(s_list, LV_OBJ_FLAG_HIDDEN, view != VIEW_LIST);
+    lv_obj_set_flag(s_page, LV_OBJ_FLAG_HIDDEN, view == VIEW_LIST);
+    bool danger = view == VIEW_POWER || view == VIEW_RESET;
+    lv_obj_set_style_text_color(s_hint_select, lv_color_hex(danger ? COLOR_DANGER : COLOR_TEXT), 0);
+
+    switch (view) {
+    case VIEW_STATUS:
+    case VIEW_BATTERY:
+        set_text(s_title, view == VIEW_STATUS ? MUSE_UI_TEXT("STATUS", "连接状态") : ITEM_NAMES[ITEM_BATTERY]);
+        set_text(s_hint_down, MUSE_UI_TEXT("Back", "返回"));
+        set_text(s_hint_select, MUSE_UI_TEXT("Back", "返回"));
+        break;
+    case VIEW_POWER: {
+        char text[96];
+        snprintf(text, sizeof(text), MUSE_UI_TEXT("Turn Muse off?\n\nPress the %s button to turn it back on.", "确认关机？\n\n按 %s 键重新启动。"),
+                 muse_board->aux_button);
+        set_text(s_title, MUSE_UI_TEXT("POWER OFF", "关机"));
+        set_text(s_page, text);
+        set_text(s_hint_down, MUSE_UI_TEXT("Cancel", "取消"));
+        set_text(s_hint_select, MUSE_UI_TEXT("Power off", "关机"));
+        break;
+    }
+    case VIEW_RESET:
+        set_text(s_title, MUSE_UI_TEXT("RESET PAIRING", "重新配置"));
+        set_text(s_page, MUSE_UI_TEXT("Forget Wi-Fi and the Muse app pairing, then restart?", "清除网络与 Muse 账号配对并重启？\n\n需要重新添加设备。"));
+#if !CONFIG_MUSE_BOARD_FOLOTOY_PASSPORT
+        set_text(s_hint_down, MUSE_UI_TEXT("Cancel", "取消"));
+        set_text(s_hint_select, MUSE_UI_TEXT("Reset", "确认重置"));
+#endif
+        break;
+    default:
+        set_text(s_title, MUSE_UI_TEXT("MENU", "设置"));
+        set_text(s_hint_down, s_down_text);
+        break;
+    }
+#if CONFIG_MUSE_BOARD_FOLOTOY_PASSPORT
+    bool reset = view == VIEW_RESET;
+    bool selectable = view == VIEW_LIST || view == VIEW_POWER;
+    set_text(s_hint_up, reset ? "确定" : selectable ? LV_SYMBOL_UP : "");
+    set_text(s_hint_down, reset ? "取消" : selectable ? LV_SYMBOL_DOWN : "");
+    set_text(s_hint_select, reset ? "" : selectable ? "确定" : "返回");
+    lv_obj_set_style_text_color(s_hint_select, lv_color_hex(COLOR_TEXT), 0);
+    for (int i = 0; i < 2; i++) {
+        lv_obj_set_flag(s_confirm_choices[i], LV_OBJ_FLAG_HIDDEN, view != VIEW_POWER);
+    }
+    if (view == VIEW_POWER) select_confirmation(false);
+#endif
+    refresh();
+}
+
+static void open_menu(void)
+{
+    ESP_LOGI(TAG, "open");
+    s_sel = ITEM_CLOSE;
+    s_first = 0;
+    lv_obj_move_foreground(s_root);
+    lv_obj_remove_flag(s_root, LV_OBJ_FLAG_HIDDEN);
+    show(VIEW_LIST);
+    s_open = true;
+}
+
+static void activate(int item)
+{
+    ESP_LOGI(TAG, "select %s", ITEM_NAMES[item]);
+    switch (item) {
+    case ITEM_VOLUME:
+        muse_settings_set_volume(next_step(VOLUME_STEPS, COUNT(VOLUME_STEPS), muse_settings_volume()));
+        muse_voice_request_chirp();
+        break;
+    case ITEM_SPEAKER:
+        muse_settings_set_speaker_on(!muse_settings_speaker_on());
+        break;
+    case ITEM_FOLLOW:
+        muse_passport_reader_resume();
+        muse_menu_close();
+        return;
+    case ITEM_BRIGHTNESS:
+        muse_settings_set_brightness(next_step(BRIGHT_STEPS, COUNT(BRIGHT_STEPS), muse_settings_brightness()));
+        break;
+    case ITEM_MIC:
+        muse_settings_set_mic_gain(next_step(GAIN_STEPS, COUNT(GAIN_STEPS), muse_settings_mic_gain()));
+        break;
+    case ITEM_SLEEP:
+        muse_settings_set_sleep_s(next_step(SLEEP_STEPS, COUNT(SLEEP_STEPS), muse_settings_sleep_s()));
+        break;
+    case ITEM_PHONE:
+        muse_settings_set_ble_on(!muse_settings_ble_on());
+        break;
+    case ITEM_WIFI:
+        muse_settings_set_wifi_on(!muse_settings_wifi_on());
+        break;
+    case ITEM_INFO:
+        show(VIEW_STATUS);
+        return;
+    case ITEM_BATTERY:
+        show(VIEW_BATTERY);
+        return;
+    case ITEM_SLEEP_NOW:
+        muse_menu_close();
+        muse_state_set_asleep(true);
+        return;
+    case ITEM_RESET:
+        show(VIEW_RESET);
+        return;
+    case ITEM_POWER:
+        show(VIEW_POWER);
+        return;
+    case ITEM_CLOSE:
+    default:
+        muse_menu_close();
+        return;
+    }
+    refresh();
+}
+
+static void handle(muse_menu_key_t key)
+{
+#if CONFIG_MUSE_BOARD_FOLOTOY_PASSPORT
+    if (s_view == VIEW_POWER) {
+        if (key == MUSE_MENU_UP || key == MUSE_MENU_DOWN) {
+            select_confirmation(key == MUSE_MENU_UP);
+            return;
+        }
+        if (key != MUSE_MENU_SELECT) return;
+        if (!s_confirm_selected) {
+            show(VIEW_LIST);
+            return;
+        }
+    }
+#endif
+    switch (s_view) {
+    case VIEW_CLOSED:
+        if (key == MUSE_MENU_DOWN) {
+            open_menu();
+        }
+        break;
+    case VIEW_LIST:
+        if (key == MUSE_MENU_DOWN || key == MUSE_MENU_UP) {
+            int direction = key == MUSE_MENU_UP ? -1 : 1;
+            do { s_sel = (s_sel + ITEM_COUNT + direction) % ITEM_COUNT; } while (!s_rows[s_sel]);
+            refresh();
+        } else if (key == MUSE_MENU_SELECT) {
+            activate(s_sel);
+        }
+        break;
+    case VIEW_STATUS:
+    case VIEW_BATTERY:
+#if CONFIG_MUSE_BOARD_FOLOTOY_PASSPORT
+        if (s_view == VIEW_BATTERY && key == MUSE_MENU_UP) {
+            passport_battery_usage_toggle_charging();
+            s_batt_shown_us = 0;
+            refresh();
+            break;
+        }
+        if (key != MUSE_MENU_SELECT) break;
+#endif
+        show(VIEW_LIST);
+        break;
+    case VIEW_POWER:
+        if (key != MUSE_MENU_SELECT) {
+            show(VIEW_LIST);
+        } else {
+            muse_menu_close();
+            muse_input_request_power_off();
+        }
+        break;
+    case VIEW_RESET:
+#if CONFIG_MUSE_BOARD_FOLOTOY_PASSPORT
+        if (key != MUSE_MENU_UP) {
+            if (key == MUSE_MENU_DOWN) show(VIEW_LIST);
+            return;
+        }
+#else
+        if (key != MUSE_MENU_SELECT) {
+            show(VIEW_LIST);
+            return;
+        }
+#endif
+        muse_menu_close();
+        muse_state_set_caption(MUSE_UI_TEXT("RESETTING...", "正在重置…"));
+        muse_link_reset_setup();
+        break;
+    }
+}
+
+void muse_menu_key(muse_menu_key_t key)
+{
+    if (s_keys) {
+        uint8_t k = (uint8_t)key;
+        xQueueSend(s_keys, &k, 0);
+    }
+}
+
+bool muse_menu_is_open(void)
+{
+    return s_open;
+}
+
+/* On the bottom bar, on the side of the button's face icon. */
+static void align_on_bar(lv_obj_t *l, lv_align_t icon, int pad)
+{
+    switch (icon) {
+    case LV_ALIGN_BOTTOM_LEFT:
+    case LV_ALIGN_LEFT_MID:
+        lv_obj_align(l, LV_ALIGN_BOTTOM_LEFT, 2 * pad, -pad);
+        break;
+    case LV_ALIGN_BOTTOM_MID:
+        lv_obj_align(l, LV_ALIGN_BOTTOM_MID, 0, -pad);
+        break;
+    default:
+        lv_obj_align(l, LV_ALIGN_BOTTOM_RIGHT, -2 * pad, -pad);
+        break;
+    }
+}
+
+void muse_menu_build(lv_obj_t *parent, int w, int h)
+{
+    bool small = h < 200 || w < 200;
+    const lv_font_t *font = small ? FONT_COMPACT : &lv_font_montserrat_20;
+    const lv_font_t *fine = small ? &lv_font_unscii_8 : &lv_font_unscii_16;
+#if CONFIG_MUSE_BOARD_FOLOTOY_PASSPORT
+    LV_FONT_DECLARE(passport_font_16);
+    font = fine = &passport_font_16;
+#endif
+    int pad = small ? 2 : 8;
+    int title_h = small ? 13 : 40;
+    int hint_h = small ? 17 : 44;
+#if CONFIG_MUSE_BOARD_FOLOTOY_PASSPORT
+    hint_h = 0;
+#endif
+    s_row_h = small ? 16 : 36;
+    s_visible_rows = (h - title_h - hint_h) / s_row_h;
+    /* A button on the right edge (StickS3) gets its hint turned on end in a
+     * strip beside it, clear of the list. */
+    const muse_button_hint_t *talk = &muse_board->talk_hint, *aux = &muse_board->aux_hint;
+    bool aux_side = aux->align == LV_ALIGN_RIGHT_MID;
+    int strip = aux_side ? lv_font_get_line_height(font) + 2 : 0;
+#if CONFIG_MUSE_BOARD_FOLOTOY_PASSPORT
+    strip = 42;
+#endif
+
+    s_keys = xQueueCreate(8, sizeof(uint8_t));
+
+    s_root = lv_obj_create(parent);
+    lv_obj_remove_style_all(s_root);
+    lv_obj_set_size(s_root, w, h);
+    lv_obj_set_style_bg_color(s_root, lv_color_hex(COLOR_BG), 0);
+    lv_obj_set_style_bg_opa(s_root, LV_OPA_COVER, 0);
+    lv_obj_remove_flag(s_root, LV_OBJ_FLAG_SCROLLABLE | LV_OBJ_FLAG_CLICKABLE);
+    lv_obj_add_flag(s_root, LV_OBJ_FLAG_HIDDEN);
+
+    s_title = label(s_root, fine, COLOR_DIM, MUSE_UI_TEXT("MENU", "设置"));
+    lv_obj_set_style_text_letter_space(s_title, 1, 0);
+    lv_obj_align(s_title, LV_ALIGN_TOP_MID, 0, small ? 3 : 12);
+
+    s_list = lv_obj_create(s_root);
+    lv_obj_remove_style_all(s_list);
+    lv_obj_set_size(s_list, w - strip, s_visible_rows * s_row_h);
+    lv_obj_set_pos(s_list, 0, title_h);
+    lv_obj_set_style_pad_hor(s_list, pad, 0);
+    lv_obj_set_flex_flow(s_list, LV_FLEX_FLOW_COLUMN);
+    lv_obj_set_scrollbar_mode(s_list, LV_SCROLLBAR_MODE_OFF);
+    lv_obj_remove_flag(s_list, LV_OBJ_FLAG_CLICKABLE);
+    int row = 0;
+    for (int i = 0; i < ITEM_COUNT; i++) {
+        s_item_row[i] = -1;
+#if !CONFIG_MUSE_PHONE_BRIDGE
+        if (i == ITEM_FOLLOW) continue;
+#endif
+#if CONFIG_MUSE_PHONE_BRIDGE
+        /* The bridge uses phone networking. Do not offer controls for an
+         * unused Wi-Fi path or unsupported power-off. */
+        if (i == ITEM_WIFI || i == ITEM_PHONE || i == ITEM_POWER
+            || i == ITEM_SPEAKER || i == ITEM_FOLLOW) continue;
+#endif
+        s_item_row[i] = row++;
+        lv_obj_t *r = lv_obj_create(s_list);
+        lv_obj_remove_style_all(r);
+        lv_obj_set_size(r, lv_pct(100), s_row_h);
+        lv_obj_set_style_pad_hor(r, small ? 3 : 10, 0);
+        lv_obj_set_style_radius(r, small ? 3 : 8, 0);
+        lv_obj_set_style_bg_color(r, lv_color_hex(COLOR_SELECTED), 0);
+        lv_obj_remove_flag(r, LV_OBJ_FLAG_SCROLLABLE | LV_OBJ_FLAG_CLICKABLE);
+        uint32_t color = i == ITEM_POWER ? COLOR_DANGER : COLOR_TEXT;
+        lv_obj_align(label(r, font, color, ITEM_NAMES[i]), LV_ALIGN_LEFT_MID, 0, 0);
+        s_values[i] = label(r, font, COLOR_ACCENT, "");
+        lv_obj_align(s_values[i], LV_ALIGN_RIGHT_MID, 0, 0);
+        s_rows[i] = r;
+    }
+
+    s_page = label(s_root, fine, COLOR_TEXT, "");
+    lv_obj_set_width(s_page, w - 4 * pad - strip);
+    lv_obj_set_style_text_line_space(s_page, MUSE_UI_TEXT(small ? 3 : 8, 2), 0);
+    lv_label_set_long_mode(s_page, LV_LABEL_LONG_MODE_WRAP);
+    lv_obj_set_pos(s_page, 2 * pad, title_h + pad);
+#if CONFIG_MUSE_BOARD_FOLOTOY_PASSPORT
+    lv_obj_set_style_text_align(s_page, LV_TEXT_ALIGN_CENTER, 0);
+    for (int i = 0; i < 2; i++) {
+        lv_obj_t *choice = label(s_root, font, COLOR_TEXT, i == 0 ? "确定" : "取消");
+        lv_obj_set_size(choice, w - strip - 4 * pad, 35);
+        lv_obj_set_pos(choice, 2 * pad, 166 + i * 42);
+        lv_obj_set_style_radius(choice, 8, 0);
+        lv_obj_set_style_bg_color(choice, lv_color_hex(COLOR_SELECTED), 0);
+        lv_obj_set_style_text_align(choice, LV_TEXT_ALIGN_CENTER, 0);
+        lv_obj_set_style_pad_top(choice, 6, 0);
+        lv_obj_add_flag(choice, LV_OBJ_FLAG_HIDDEN);
+        s_confirm_choices[i] = choice;
+    }
+#endif
+    lv_obj_add_flag(s_page, LV_OBJ_FLAG_HIDDEN);
+
+    /* Hints sit next to their buttons, where the face shows their icons. */
+    lv_obj_t *rule = lv_obj_create(s_root);
+    lv_obj_remove_style_all(rule);
+    lv_obj_set_size(rule, w, 1);
+    lv_obj_set_style_bg_color(rule, lv_color_hex(COLOR_RULE), 0);
+    lv_obj_set_style_bg_opa(rule, LV_OPA_COVER, 0);
+    lv_obj_align(rule, LV_ALIGN_BOTTOM_MID, 0, -hint_h);
+    s_hint_down = label(s_root, font, COLOR_TEXT, "");
+    if (aux_side) {
+        /* Reads downwards, the arrow pointing down; centred on the icon's
+         * spot so it stays put as the text changes. */
+        s_down_text = "Down " LV_SYMBOL_RIGHT;
+        lv_obj_set_style_transform_rotation(s_hint_down, 900, 0);
+        lv_obj_set_style_transform_pivot_x(s_hint_down, lv_pct(50), 0);
+        lv_obj_set_style_transform_pivot_y(s_hint_down, lv_pct(50), 0);
+        lv_obj_align(s_hint_down, LV_ALIGN_CENTER, (w - strip) / 2, aux->y);
+    } else {
+        s_down_text = MUSE_UI_TEXT(LV_SYMBOL_DOWN " Down", "下键：下一项");
+        align_on_bar(s_hint_down, aux->align, pad);
+    }
+    s_hint_select = label(s_root, font, COLOR_TEXT, "");
+    align_on_bar(s_hint_select, talk->align, pad);
+#if CONFIG_MUSE_BOARD_FOLOTOY_PASSPORT
+    lv_obj_set_size(rule, 1, h - 80);
+    lv_obj_align(rule, LV_ALIGN_TOP_LEFT, w - strip, 40);
+    s_hint_up = label(s_root, font, COLOR_TEXT, LV_SYMBOL_UP);
+    lv_obj_t *hints[] = {s_hint_up, s_hint_select, s_hint_down};
+    int positions[] = {62, 142, 242};
+    for (int i = 0; i < 3; i++) {
+        lv_obj_set_size(hints[i], 36, 30);
+        lv_label_set_long_mode(hints[i], LV_LABEL_LONG_MODE_WRAP);
+        lv_obj_set_style_text_align(hints[i], LV_TEXT_ALIGN_CENTER, 0);
+        lv_obj_set_style_pad_top(hints[i], 4, 0);
+        /* Clear the legacy bottom-bar anchor before assigning screen positions. */
+        lv_obj_align(hints[i], LV_ALIGN_TOP_LEFT, w - strip + 3, positions[i]);
+    }
+    s_down_text = LV_SYMBOL_DOWN;
+    set_text(s_hint_down, s_down_text);
+
+#endif
+}
+
+bool muse_menu_tick(float now)
+{
+    if (!s_root) {
+        return false;
+    }
+    uint8_t k;
+    while (xQueueReceive(s_keys, &k, 0) == pdTRUE) {
+        s_last_key = now;
+        handle((muse_menu_key_t)k);
+    }
+    if (s_view == VIEW_CLOSED) {
+        return false;
+    }
+    if (now - s_last_key > IDLE_CLOSE_S) {
+        muse_menu_close();
+        return false;
+    }
+    if (now >= s_next_refresh) {
+        s_next_refresh = now + REFRESH_S;
+        refresh();
+    }
+    return true;
+}
+
+void muse_menu_close(void)
+{
+    if (!s_root || s_view == VIEW_CLOSED) {
+        return;
+    }
+    s_view = VIEW_CLOSED;
+    s_open = false;
+    lv_obj_add_flag(s_root, LV_OBJ_FLAG_HIDDEN);
+}

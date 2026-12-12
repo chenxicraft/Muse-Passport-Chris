@@ -1,0 +1,18 @@
+Muse Passport
+
+Derived from Muse Gadget SDK.
+Upstream: https://github.com/facebookincubator/muse-gadget-sdk
+Copyright (c) Meta Platforms, Inc. and affiliates.
+Upstream base: b9008ab.
+
+Community changes include the Android bridge, FoloToy AI Passport
+support, Chinese UI, phone-side offline transcription, and signed OTA.
+The generic assistant art and test tone in this source distribution were
+created for the public edition.
+
+Shared libopus code retains its BSD-3-Clause notices. FoloToy BSP sources
+retain their MIT notices. Source Han Sans resources retain SIL OFL 1.1.
+See THIRD_PARTY.md and the applicable source headers and license files.
+
+The upstream Jollybot artwork is excluded from the upstream Apache-2.0
+grant. This distribution supplies original generic artwork.

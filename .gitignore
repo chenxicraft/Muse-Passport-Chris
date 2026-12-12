@@ -1,0 +1,55 @@
+# Modified for Muse Passport community integration, 2026-10-04.
+# OS
+.DS_Store
+Thumbs.db
+
+# Editors / IDEs
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+build/
+.sensevoice-sdk/
+
+# Claude Code
+.claude/
+# Interactive simulator screenshot.
+muse-simulator.ppm
+
+# Local planning, requirements and development journals (not public docs).
+.local/
+docs/local/
+docs/PASSPORT_MUSE_DEVELOPMENT_NOTES.md
+
+# Local credentials and diagnostic artifacts.
+.env
+.env.*
+!.env.example
+*.jks
+*.keystore
+*.p12
+*.pfx
+*.log
+
+# Private planning, notes and community submission materials.
+
+# Development assistant skills are local tools, not release sources.
+
+# Per-deployment keys and generated trust headers
+.private/
+*.pem
+*.key
+*.p8
+*.der
+*.mobileprovision
+esp32/main/passport_ota_public.h
+android/app/src/main/assets/asr-cn/
+server/site/
+server/staged/

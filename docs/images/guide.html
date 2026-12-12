@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Muse Passport 图文使用说明</title>
+<style>
+:root{--ink:#102830;--muted:#425c63;--rule:#cbdad9;--soft:#edf6f4;--paper:#fff;--teal:#087366;--dark:#112d32;--gold:#f6d68c}
+*{box-sizing:border-box}
+body{margin:0;background:#e9f0ef;color:var(--ink);font:15px/1.55 "PingFang SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif}
+.sheet{max-width:960px;min-height:850px;margin:24px auto;padding:46px;background:var(--paper);border-radius:26px}
+.hero{background:var(--dark);color:#fff;border-radius:21px;padding:25px 30px;margin-bottom:22px}
+.eyebrow{font-size:12px;letter-spacing:.14em;color:#a6ded6;font-weight:650}
+h1{font-size:38px;line-height:1.14;margin:8px 0 10px}h2{font-size:26px;margin:0 0 10px;line-height:1.2}
+h3{font-size:17px;margin:0 0 6px;line-height:1.35}p{margin:4px 0 12px}
+.hero p{color:#e6f4ef;margin-bottom:0}
+.tag{display:inline-block;border-radius:999px;padding:4px 12px;background:var(--gold);color:#192a2b;font-weight:700;margin-top:13px;font-size:12px}
+.chapter{display:inline-block;font-weight:700;color:var(--teal);font-size:13px;letter-spacing:.09em;margin:0 0 7px}
+.grid,.duo{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+.card{padding:15px;border:1px solid var(--rule);border-radius:16px;break-inside:avoid}
+figure{margin:0;text-align:center}
+.screen{height:345px;max-width:100%;object-fit:contain;border:1px solid #d3dfdd;border-radius:13px;padding:1px;background:#fafbfb}
+figcaption{font-size:13px;text-align:left;color:var(--muted);margin-top:8px}
+.callout{border-radius:13px;background:var(--soft);margin-top:15px;padding:12px 16px;color:var(--ink)}
+.callout p{margin:3px 0 0}
+.small{font-size:13px;color:var(--muted)}
+.section-head{border-bottom:1px solid var(--rule);padding-bottom:10px;margin-bottom:17px}
+.list{padding-left:20px;margin:8px 0 15px}.list li{margin:7px 0}
+.key{display:inline-block;background:#e4f2ef;color:#115b50;padding:3px 8px;border-radius:7px;font-weight:700}
+.box{background:#f4f7f6;padding:11px;border-radius:10px;border:1px solid var(--rule)}
+pre{margin:7px 0 11px;padding:10px 13px;background:var(--dark);color:#fff;border-radius:9px;font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.flow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-weight:700;margin:12px 0}
+.flow span{background:var(--soft);border:1px solid var(--rule);border-radius:10px;padding:7px 10px}
+.flow b{color:var(--teal)}
+footer{margin-top:18px;border-top:1px solid var(--rule);padding-top:8px;color:var(--muted);font-size:11px}
+a{color:#086057;text-decoration-thickness:1px}
+@media(max-width:650px){.sheet{margin:0 auto 12px;padding:22px;border-radius:0;min-height:0}.grid,.duo{grid-template-columns:1fr}.screen{height:320px}.hero{padding:20px}h1{font-size:32px}}
+@page{size:A4;margin:12mm 13mm}
+@media print{
+  body{background:#fff;font-size:14px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .sheet{width:100%;max-width:none;margin:0;padding:0;border-radius:0;min-height:0;break-after:page}
+  .sheet:last-child{break-after:auto}
+  .screen{height:355px}
+  .sheet:not(:first-child) .screen{height:430px}
+  .grid,.duo{grid-template-columns:1fr 1fr;gap:14px}
+  .section-head{margin-bottom:14px}
+}
+</style>
+</head>
+<body>
+<main>
+<section class="sheet">
+  <header class="hero">
+    <div class="eyebrow">ANDROID · FOLOTOY AI PASSPORT</div>
+    <h1>Muse Passport<br>图文使用说明</h1>
+    <p>蓝牙连接设备，在手机上离线转写，用 Passport 查看 Muse 回复。</p>
+    <span class="tag">先连接 · 再说话 · 按需更新</span>
+  </header>
+  <span class="chapter">连接设备</span>
+  <h2>第一次打开 App</h2>
+  <p>首次安装请准备同一发布方提供的 Android APK 和对应的 USB 刷机包。安装过兼容的桥接固件，可以直接从配对开始。</p>
+  <div class="grid">
+    <figure class="card"><img class="screen" src="home.png" alt="Muse Passport 公开版首页"><figcaption><h3>1. 在 App 点「连接设备」</h3>打开 Passport，把设备放在手机旁边。</figcaption></figure>
+    <figure class="card"><img class="screen" src="pair.png" alt="准备连接 Passport 引导面板"><figcaption><h3>2. 点「开始搜索」</h3>允许附近设备权限，选中 Passport 并按提示完成配对。</figcaption></figure>
+  </div>
+  <div class="callout"><strong>蓝牙连上之后</strong><p>若 Muse 仍不可用，先在手机打开一次官方 Muse App，再回到伴侣 App 重试。需要 SDK token 时，在「设备 Token 设置」内输入自己的 token。</p></div>
+  <footer>01 / 03　连接设备　·　截图为公开版 Android 界面示例</footer>
+</section>
+
+<section class="sheet">
+  <header class="section-head"><span class="chapter">日常操作</span><h2>发消息、看回复、换模型</h2></header>
+  <div class="duo">
+    <article class="card">
+      <h3>用 Passport 说话</h3>
+      <ol class="list">
+        <li><span class="key">按住中键</span> 说话，松开后发送文字。</li>
+        <li>等 Muse 回复。对话默认停在最新一屏，最新消息在底部。</li>
+        <li><span class="key">上键</span> 回看较早内容，<span class="key">下键</span> 回到较新内容。</li>
+        <li><span class="key">单击中键</span> 从回复页回首页，在首页双击中键进入设置。</li>
+      </ol>
+      <div class="box"><strong>录音在手机离线转写。</strong><br>手机把识别后的文字发送给 Muse。</div>
+    </article>
+    <figure class="card"><img class="screen" src="speech.png" alt="基础和高精度语音模型选择"><figcaption><h3>需要更精细的转写</h3>从首页打开「语音识别模型」。高精度模型约 240 MB，从上游下载，装好后可离线使用。</figcaption></figure>
+  </div>
+  <div class="callout"><strong>更新固件前</strong><p>保持手机和 Passport 靠近，让设备接电或至少有 30% 电量。校验完成后，设备会自动重启。</p></div>
+  <footer>02 / 03　日常操作　·　蓝牙和网络保持可用，待机后可继续接收回复</footer>
+</section>
+
+<section class="sheet">
+  <header class="section-head"><span class="chapter">版本更新</span><h2>使用已有更新站，或自建一个</h2></header>
+  <div class="duo">
+    <figure class="card"><img class="screen" src="server.png" alt="更新服务器地址设置"><figcaption><h3>填写 HTTPS 地址</h3>在 App 的右上角菜单打开「更新服务器」。使用发布方的地址就可以检查更新。</figcaption></figure>
+    <article class="card">
+      <h3>有新版时怎么更新</h3>
+      <p>App 和固件各自的卡片会显示「有新版本」。点卡片后查看更新日志，再开始下载或安装。</p>
+      <h3>自己部署更新站</h3>
+      <p>在已装 Python 3 和 Docker Compose 的服务器下载 <a href="https://github.com/chenxicraft/muse-passport/blob/main/server/deploy.py">deploy.py</a>。把示例域名换成你的域名。</p>
+      <pre>python3 deploy.py --domain updates.example.org</pre>
+      <p class="small">域名须指向服务器，并开放公网 80、443 端口。已有 HTTPS 代理可改用 <code>--http-port 18080</code>。</p>
+      <p class="small">有配套的签名发布包时，加上 <code>--archive passport-site.tar.gz</code>。可以先启动空站，之后导入已签名的更新。</p>
+    </article>
+  </div>
+  <div class="flow"><span>更新服务器</span><b>→</b><span>HTTPS 更新地址</span><b>→</b><span>App 显示可用版本</span></div>
+  <footer>03 / 03　版本更新　·　<a href="https://github.com/chenxicraft/muse-passport/blob/main/docs/DEPLOY.md">完整构建与部署文档</a></footer>
+</section>
+</main>
+</body>
+</html>

@@ -1,0 +1,9 @@
+services:
+  updates:
+    image: nginx:1.28-alpine
+    restart: unless-stopped
+    ports:
+      - "${PASSPORT_BIND_ADDRESS:-127.0.0.1}:${PASSPORT_HTTP_PORT:-18080}:8080"
+    volumes:
+      - ${PASSPORT_SITE_DIRECTORY:-./site}:/srv/passport:ro
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
