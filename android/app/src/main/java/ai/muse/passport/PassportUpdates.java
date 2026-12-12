@@ -27,7 +27,7 @@ import java.util.function.IntConsumer;
 
 /** Signed, content-addressed releases. Neither the 服务器 nor the phone can alter a release. */
 final class PassportUpdates {
-    static final String DEFAULT_SERVER = "";
+    static final String DEFAULT_SERVER = BuildConfig.PASSPORT_UPDATE_SERVER;
     static final int MAX_IMAGE = 0x3e0000;
     static final int MAX_APK = 160_000_000;
     static final int MANIFEST_SIZE = 112;

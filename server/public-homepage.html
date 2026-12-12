@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Muse Passport</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#edf4f2;color:#162c33;font:16px/1.55 system-ui,sans-serif}
+main{max-width:1100px;margin:auto;padding:44px 26px}
+header{padding:32px 38px;border-radius:23px;background:#123337;color:#fff;margin-bottom:20px}
+header p{margin:7px 0;color:#d5ece6}h1{margin:0;font-size:46px;line-height:1.15}
+h2{margin:0 0 7px;font-size:23px}p{margin:5px 0 13px}section{border:1px solid #cedcda;border-radius:17px;background:white;padding:20px;margin:12px 0}
+.number{font-size:13px;color:#096d61;font-weight:bold}.actions{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+a{color:#075f53;font-weight:650}header a{color:#c6f5e6}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#eff5f4;padding:12px;border-radius:10px;margin:8px 0 12px}
+button{font:inherit;font-size:14px;font-weight:700;border:0;border-radius:9px;padding:7px 12px;background:#145f54;color:#fff;cursor:pointer}
+small{color:#405b5d}footer{margin:18px 0 0}
+.flow{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+.flow a{display:block;padding:13px 14px;background:#fff;border:1px solid #cedcda;border-radius:12px;text-decoration:none}
+.flow span{display:block;color:#405b5d;font-size:13px;margin-top:4px}
+@media(max-width:590px){.flow{grid-template-columns:1fr}}
+@media(max-width:590px){main{padding:20px 14px}header{padding:23px}h1{font-size:36px}section{padding:15px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>Muse Passport</h1>
+  <p>为 FoloToy AI Passport 安装桥接固件，用 Android 语音转写和查看 Muse 回复。</p>
+  <a href="https://github.com/chenxicraft/muse-passport/blob/main/docs/USE.md">图文使用说明</a>
+</header>
+<nav class="flow" aria-label="快速开始">
+  <a href="#firmware">1. 刷固件<span>USB 连接 Passport</span></a>
+  <a href="#android">2. 装 App 并配对<span>在 Android 上点「连接设备」</span></a>
+  <a href="#updates">3. 有新版就更新<span>直接使用 GitHub 更新服务</span></a>
+</nav>
+<section id="firmware">
+  <div class="number">步骤 1</div><h2>一键刷入固件</h2>
+  <p>用 USB 数据线接入 FoloToy AI Passport（ESP32-C3）。在有 Python 3.9 或以上的电脑运行命令，按提示选择实际串口。</p>
+  <pre id="flash">curl -fsSLo passport-install.py https://raw.githubusercontent.com/chenxicraft/muse-passport/main/tools/install.py &amp;&amp; python3 passport-install.py --firmware</pre>
+  <div class="actions"><button data-copy="flash">复制刷机命令</button><a href="https://github.com/chenxicraft/muse-passport/releases/latest/download/Passport-USB.zip">下载 USB 刷机包</a><small>固件 {{FIRMWARE}}</small></div>
+</section>
+<section id="android">
+  <div class="number">步骤 2</div><h2>安装 App 并配对</h2>
+  <p>在 Android 手机上下载 APK 并安装。打开 App 点「连接设备」。</p>
+  <div class="actions"><a href="{{APK_PATH}}">下载 Android APK</a><small>App {{APP_VERSION}}</small></div>
+  <details><summary>用电脑一键安装 APK</summary>
+  <p>通过 USB 连接手机，开启 USB 调试并允许这台电脑。</p>
+  <pre id="app">curl -fsSLo passport-install.py https://raw.githubusercontent.com/chenxicraft/muse-passport/main/tools/install.py &amp;&amp; python3 passport-install.py --app</pre>
+  <div class="actions"><button data-copy="app">复制 App 安装命令</button></div>
+  </details>
+</section>
+<section id="updates">
+  <div class="number">按需使用</div><h2>更新 App 和 Passport</h2>
+  <p>公开版已经配置本页的更新地址。有新版本时，在 App 点对应卡片查看并安装。</p>
+  <details>
+    <summary>一键部署自己的更新站</summary>
+    <p>在装有 Python 3 和 Docker Compose 的服务器，把示例域名换成自己的域名。</p>
+    <pre id="deploy">curl -fsSLo deploy.py https://raw.githubusercontent.com/chenxicraft/muse-passport/main/server/deploy.py &amp;&amp; python3 deploy.py --domain updates.example.org</pre>
+    <div class="actions"><button data-copy="deploy">复制部署命令</button><a href="https://github.com/chenxicraft/muse-passport/blob/main/docs/DEPLOY.md">完整部署说明</a><a href="https://github.com/chenxicraft/muse-passport/releases/latest/download/passport-site.tar.gz">下载配套签名更新包</a></div>
+  </details>
+</section>
+<footer><a href="https://github.com/chenxicraft/muse-passport">GitHub 源码与文档</a></footer>
+</main>
+<script>
+for (const button of document.querySelectorAll("[data-copy]")) {
+  button.addEventListener("click", async () => {
+    const text = document.getElementById(button.dataset.copy).textContent;
+    try {
+      await navigator.clipboard.writeText(text);
+      button.textContent = "已复制";
+    } catch {
+      const selection = window.getSelection();
+      selection.selectAllChildren(document.getElementById(button.dataset.copy));
+      button.textContent = "已选中，请按复制键";
+    }
+  });
+}
+</script>
+</body>
+</html>

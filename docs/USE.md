@@ -4,7 +4,7 @@
 
 ## 1. 安装并连接设备
 
-首次安装，请使用同一发布方提供的 Android APK 和 Passport USB 刷机包。已装好兼容的蓝牙桥接固件时，直接打开 App。
+首次安装，请从 [Muse Passport 首页](https://chenxicraft.github.io/muse-passport/) 分别刷入 Passport 固件、安装 Android App。已装好兼容的蓝牙桥接固件时，可以跳到 App 配对。
 
 | 打开 App | 按引导配对 |
 | --- | --- |
@@ -27,7 +27,7 @@
 
 ## 3. 设置更新地址
 
-在 App 右上角菜单打开「更新服务器」，填写部署方提供的 HTTPS 地址。有新版时，固件或 App 的对应卡片会显示「有新版本」。点按才展开更新日志和安装选项。
+公开版 App 已配置 [GitHub 更新服务](https://chenxicraft.github.io/muse-passport/)。使用自己部署的服务时，在右上角菜单打开「更新服务器」并填写 HTTPS 地址。有新版时，固件或 App 的对应卡片会显示「有新版本」。点按才展开更新日志和安装选项。
 
 <img src="images/server.png" width="240" alt="更新服务器设置，地址输入框显示 HTTPS 地址示例">
 
@@ -44,3 +44,5 @@ python3 deploy.py --domain updates.example.org
 公网 DNS 指向服务器，并开放 80 和 443 端口。已有 HTTPS 反向代理时，可以执行 `python3 deploy.py --http-port 18080`，再将代理转发到同一服务器的 `127.0.0.1:18080`。 [Caddy 自动 HTTPS](https://caddyserver.com/docs/automatic-https#overview)
 
 已有匹配的签名更新包时，在命令末尾加 `--archive passport-site.tar.gz`。空站可以先部署，随后再导入更新包。把脚本输出的 HTTPS 地址填回 App。需要创建自己的更新包时，参见[构建与部署](DEPLOY.md)。
+
+需要 Codex 协助时，可单独使用[无源码安装 Skill](../skills/muse-passport-quickstart/SKILL.md)。

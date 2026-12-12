@@ -1,6 +1,7 @@
 plugins { id 'com.android.application'; id 'com.chaquo.python' }
 def signingFile = rootProject.file('.private/signing.properties')
 def releaseSigning = new Properties()
+def updateServer = providers.gradleProperty('passportUpdateServer').getOrElse('')
 def trustFile = rootProject.file('../.private/ota-public.der.b64')
 def updatePublicKey = trustFile.exists() ? trustFile.getText('UTF-8').trim() : ''
 if (!updatePublicKey.isEmpty() && !(updatePublicKey ==~ /[A-Za-z0-9+\/=]+/)) {
@@ -16,6 +17,7 @@ android {
         applicationId providers.gradleProperty('passportApplicationId').getOrElse('org.musepassport.companion')
         minSdk 26
         targetSdk 35
+        buildConfigField 'String', 'PASSPORT_UPDATE_SERVER', groovy.json.JsonOutput.toJson(updateServer)
         buildConfigField 'String', 'PASSPORT_RELEASE_PUBLIC_KEY', '"' + updatePublicKey + '"'
         versionCode Integer.parseInt(providers.gradleProperty('passportVersionCode').getOrElse('32'))
         versionName providers.gradleProperty('passportVersionName').getOrElse('1.0.23')
