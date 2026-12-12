@@ -20,6 +20,8 @@ small{color:#405b5d}footer{margin:18px 0 0}
 .screens{display:grid;grid-template-columns:repeat(2,minmax(0,220px));gap:12px;margin:14px 0}
 .screens figure{margin:0}.screens img{display:block;width:100%;height:auto;border:1px solid #cedcda;border-radius:13px}
 .screens figcaption{margin-top:5px;font-size:13px;color:#405b5d}
+header .screens{grid-template-columns:repeat(2,minmax(0,150px))}
+header .screens figcaption{color:#d5ece6}
 .flow{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
 .flow a{display:block;padding:13px 14px;background:#fff;border:1px solid #cedcda;border-radius:12px;text-decoration:none}
 .flow span{display:block;color:#405b5d;font-size:13px;margin-top:4px}
@@ -31,6 +33,10 @@ small{color:#405b5d}footer{margin:18px 0 0}
 <main>
 <header>
   <h1>Muse-Passport-Chris</h1>
+  <div class="screens">
+    <figure><img src="guide/firmware-home.png" alt="Passport 固件首页，显示 Muse 头像和名称" width="240" height="320"><figcaption>Passport 首页</figcaption></figure>
+    <figure><img src="guide/firmware-reply.png" alt="Passport 回复页，Muse 头像位于回复气泡左侧" width="240" height="320"><figcaption>Passport 回复页</figcaption></figure>
+  </div>
   <p>为 FoloToy AI Passport 安装桥接固件，用 Android 语音转写和查看 Muse 回复。</p>
 </header>
 <nav class="flow" aria-label="快速开始">
@@ -94,10 +100,6 @@ small{color:#405b5d}footer{margin:18px 0 0}
 </section>
 <section id="usage">
   <h2>使用说明</h2>
-  <div class="screens">
-    <figure><img src="guide/firmware-home.png" alt="Passport 固件首页，显示 Muse 头像和名称" loading="lazy"><figcaption>Passport 首页</figcaption></figure>
-    <figure><img src="guide/firmware-reply.png" alt="Passport 回复页，Muse 头像位于回复气泡左侧" loading="lazy"><figcaption>Passport 回复页</figcaption></figure>
-  </div>
   <ul>
     <li><strong>按住中键，松手发送。</strong>手机离线转写录音，将文字发给 Muse。</li>
     <li><strong>按上键或下键打开对话。</strong>进入对话后，上键看较早内容，下键看较新内容。</li>
