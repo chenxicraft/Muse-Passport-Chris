@@ -1,5 +1,7 @@
 # Muse-Passport-Chris
 
+<img src="docs/images/firmware-home.png" width="168" alt="Passport 固件首页，显示 Muse 头像和名称"> <img src="docs/images/firmware-reply.png" width="168" alt="Passport 回复页，Muse 头像位于回复气泡左侧">
+
 把 FoloToy AI Passport 连到 Android 手机。按住设备中键说话，手机转写并发送给 Muse，回复在 Passport 上看。
 
 ## 从这里开始
@@ -91,8 +93,6 @@ curl -fsSLo deploy.py https://raw.githubusercontent.com/chenxicraft/Muse-Passpor
 </details>
 
 ## 使用说明
-
-<img src="docs/images/firmware-home.png" width="168" alt="Passport 固件首页，显示 Muse 头像和名称"> <img src="docs/images/firmware-reply.png" width="168" alt="Passport 回复页，Muse 头像位于回复气泡左侧">
 
 | 按键 | 操作 |
 | --- | --- |
