@@ -349,7 +349,7 @@ Don't commit anything in `components/muse/avatar/`. To see what the board
 says, run `python3 tools/muse/chat.py --status`. To ask their Muse something,
 run `python3 tools/muse/chat.py "question"`.
 
-The generic avatar source lives in `avatar/`. Generate Passport-specific sprites with `tools/gen_public_avatar.py` and keep project-specific artwork out of the public snapshot.
+The upstream avatar source lives in `avatar/`. The public Passport build uses the artwork approved by the Muse Passport maintainer in `components/muse/passport_avatar.lz4`. Keep the sprite data and `passport_avatar_frames.h` in sync when replacing it. `tools/gen_public_avatar.py` can generate a generic fallback.
 
 ## First boot and pairing
 

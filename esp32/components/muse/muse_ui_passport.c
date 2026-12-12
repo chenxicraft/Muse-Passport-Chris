@@ -418,9 +418,6 @@ static void frame(lv_timer_t *timer)
         }
         show_caption(caption, reading, can_scroll, &page);
     }
-    char ip_name[64];
-    muse_state_ip_name(ip_name, sizeof(ip_name));
-    set_text(s_name, ip_name);
     muse_power_t power = muse_state_power();
     char battery[16];
     if (power.battery_pct >= 0) snprintf(battery, sizeof(battery), "%d%%", power.battery_pct);
@@ -460,6 +457,7 @@ esp_err_t muse_ui_start(void)
     const int nameplate_width = 108;
     s_name = label(screen, &passport_title_22, (muse_board->width - nameplate_width) / 2,
                    224, nameplate_width, 40);
+    set_text(s_name, "Muse");
     lv_obj_set_style_radius(s_name, LV_RADIUS_CIRCLE, 0);
     lv_obj_set_style_bg_color(s_name, lv_color_white(), 0);
     lv_obj_set_style_text_color(s_name, lv_color_black(), 0);

@@ -66,7 +66,7 @@ PYCONFIG
     fi
     action=build
 fi
-task_version=${PASSPORT_PROJECT_VERSION:-1.0.5-ota.21}
+task_version=${PASSPORT_PROJECT_VERSION:-1.0.5-ota.22}
 task_idf_args=(-B "$task_build" -DIDF_TARGET=esp32c3 "-DPROJECT_VER=$task_version"
     -DSDKCONFIG="$task_build/sdkconfig"
     "-DSDKCONFIG_DEFAULTS=$task_defaults")

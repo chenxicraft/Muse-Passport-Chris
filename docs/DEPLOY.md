@@ -21,8 +21,8 @@ python android/tools/setup_signing.py
 ```bash
 python android/tools/prepare_sensevoice.py
 python android/tools/prepare_text_model.py
-bash android/tools/build.sh -PpassportVersionName=1.0.23 -PpassportVersionCode=32 :app:assembleRelease
-PASSPORT_PROJECT_VERSION=1.0.5-ota.21 bash esp32/tools/passport.sh release-build
+bash android/tools/build.sh -PpassportVersionName=1.0.24 -PpassportVersionCode=33 :app:assembleRelease
+PASSPORT_PROJECT_VERSION=1.0.5-ota.22 bash esp32/tools/passport.sh release-build
 ```
 
 Android APK 位于 `android/app/build/outputs/apk/release/app-release.apk`。默认应用 ID 为 `org.musepassport.companion`。自定义 ID 请在 Gradle 参数中设置 `-PpassportApplicationId=...`，并在生成清单时传入同一个 `--apk-package`。之后升级保持 ID 和签名一致。
@@ -55,7 +55,7 @@ python server/stage_release.py \
 在安装了 Python 3 和 Docker Compose 的 Linux 服务器上，只需下载 [部署脚本](../server/deploy.py)。有公网域名时，将 DNS 指向这台服务器，并让 Caddy 使用公网 80 和 443 端口申请 HTTPS 证书。 [Caddy 自动 HTTPS](https://caddyserver.com/docs/automatic-https#hostname-requirements)
 
 ```bash
-curl -fL https://raw.githubusercontent.com/chenxicraft/muse-passport/main/server/deploy.py -o deploy.py
+curl -fL https://raw.githubusercontent.com/chenxicraft/Muse-Passport-Chris/main/server/deploy.py -o deploy.py
 python3 deploy.py --domain updates.example.org --archive passport-site.tar.gz
 ```
 

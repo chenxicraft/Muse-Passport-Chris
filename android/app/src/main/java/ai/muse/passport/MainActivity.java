@@ -793,7 +793,7 @@ public final class MainActivity extends Activity {
         root.setBackgroundColor(BG);
         LinearLayout header = row();
         headerAvatar = new ImageView(this);
-        headerAvatar.setImageResource(R.drawable.ic_passport_mark);
+        headerAvatar.setImageResource(R.drawable.passport_portrait);
         headerAvatar.setBackground(background(PAPER, 28));
         headerAvatar.setPadding(dp(5), dp(5), dp(5), dp(5));
         headerAvatar.setClipToOutline(true);

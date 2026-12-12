@@ -75,7 +75,7 @@ def main():
     (site / "index.html").write_text(source, encoding="utf-8")
     guide = site / "guide"
     guide.mkdir()
-    for screenshot in ("home.png", "pair.png"):
+    for screenshot in ("home.png", "pair.png", "firmware-home.png", "firmware-reply.png"):
         shutil.copyfile(ROOT / "docs/images" / screenshot, guide / screenshot)
     (site / ".nojekyll").touch()
 

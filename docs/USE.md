@@ -1,10 +1,10 @@
-# Muse Passport 图文上手指南
+# Muse-Passport-Chris 图文上手指南
 
 适用 FoloToy AI Passport 和 64 位 Android 8.0 以上手机。截图来自模拟器中的公开版。 [下载图文 PDF](Muse-Passport-Guide.pdf)
 
 ## 1. 安装并连接设备
 
-首次安装，请从 [Muse Passport 首页](https://chenxicraft.github.io/muse-passport/) 分别刷入 Passport 固件、安装 Android App。已装好兼容的蓝牙桥接固件时，可以跳到 App 配对。
+首次安装，请从 [Muse-Passport-Chris 首页](https://chenxicraft.github.io/Muse-Passport-Chris/) 分别刷入 Passport 固件、安装 Android App。已装好兼容的蓝牙桥接固件时，可以跳到 App 配对。
 
 | 打开 App | 按引导配对 |
 | --- | --- |
@@ -24,6 +24,8 @@ Muse Passport 显示绿色连接状态后，按住中键说一句话，松手发
 
 ## 2. 说话、看回复和切换模型
 
+<img src="images/firmware-home.png" width="168" alt="Passport 固件首页，显示 Muse 头像和名称"> <img src="images/firmware-reply.png" width="168" alt="Passport 回复页，Muse 头像位于回复气泡左侧">
+
 | 按键 | 操作 |
 | --- | --- |
 | 中键，按住再松手 | 录音并发送。手机离线转写，发送给 Muse 的是文字。 |
@@ -36,7 +38,7 @@ Muse Passport 显示绿色连接状态后，按住中键说一句话，松手发
 
 ## 3. 设置更新地址
 
-公开版 App 已配置 [GitHub 更新服务](https://chenxicraft.github.io/muse-passport/)。使用自己部署的服务时，在右上角菜单打开「更新服务器」并填写 HTTPS 地址。有新版时，固件或 App 的对应卡片会显示「有新版本」。点按才展开更新日志和安装选项。
+公开版 App 已配置 [GitHub 更新服务](https://chenxicraft.github.io/Muse-Passport-Chris/)。使用自己部署的服务时，在右上角菜单打开「更新服务器」并填写 HTTPS 地址。有新版时，固件或 App 的对应卡片会显示「有新版本」。点按才展开更新日志和安装选项。
 
 <img src="images/server.png" width="240" alt="更新服务器设置，地址输入框显示 HTTPS 地址示例">
 

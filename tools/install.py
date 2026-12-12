@@ -13,7 +13,7 @@ import tempfile
 from urllib.request import urlopen
 import zipfile
 
-BASE = "https://chenxicraft.github.io/muse-passport/"
+BASE = "https://chenxicraft.github.io/Muse-Passport-Chris/"
 ANDROID_TOOLS = "https://dl.google.com/android/repository/platform-tools-latest-"
 FLASH_FILES = (
     ("0x0", "bootloader.bin", 65536),

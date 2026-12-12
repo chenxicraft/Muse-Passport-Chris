@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Muse Passport 图文使用说明</title>
+<title>Muse-Passport-Chris 图文使用说明</title>
 <style>
 :root{--ink:#102830;--muted:#425c63;--rule:#cbdad9;--soft:#edf6f4;--paper:#fff;--teal:#087366;--dark:#112d32;--gold:#f6d68c}
 *{box-sizing:border-box}
@@ -20,6 +20,8 @@ h3{font-size:17px;margin:0 0 6px;line-height:1.35}p{margin:4px 0 12px}
 .card{padding:15px;border:1px solid var(--rule);border-radius:16px;break-inside:avoid}
 figure{margin:0;text-align:center}
 .screen{height:345px;max-width:100%;object-fit:contain;border:1px solid #d3dfdd;border-radius:13px;padding:1px;background:#fafbfb}
+.firmware-screens{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px}
+.firmware-screens img{display:block;width:100%;max-width:144px;margin:auto;border-radius:10px}
 figcaption{font-size:13px;text-align:left;color:var(--muted);margin-top:8px}
 .callout{border-radius:13px;background:var(--soft);margin-top:15px;padding:12px 16px;color:var(--ink)}
 .callout p{margin:3px 0 0}
@@ -52,7 +54,7 @@ a{color:#086057;text-decoration-thickness:1px}
 <section class="sheet">
   <header class="hero">
     <div class="eyebrow">ANDROID · FOLOTOY AI PASSPORT</div>
-    <h1>Muse Passport<br>图文使用说明</h1>
+    <h1>Muse-Passport-Chris<br>图文使用说明</h1>
     <p>蓝牙连接设备，在手机上离线转写，用 Passport 查看 Muse 回复。</p>
     <span class="tag">先连接 · 再说话 · 按需更新</span>
   </header>
@@ -63,7 +65,7 @@ a{color:#086057;text-decoration-thickness:1px}
     <figure class="card"><img class="screen" src="home.png" alt="Muse Passport 公开版首页"><figcaption><h3>1. 在 App 点「连接设备」</h3>打开 Passport，把设备放在手机旁边。</figcaption></figure>
     <figure class="card"><img class="screen" src="pair.png" alt="准备连接 Passport 引导面板"><figcaption><h3>2. 点「开始搜索」</h3>允许附近设备权限，选中 Passport 并按提示完成配对。</figcaption></figure>
   </div>
-  <div class="callout"><strong>蓝牙连上之后</strong><p>若 Muse 仍不可用，先在手机打开一次官方 Muse App，再回到伴侣 App 重试。需要 SDK token 时，在「设备 Token 设置」内输入自己的 token。</p></div>
+  <div class="callout"><strong>首次绑定 Muse 账号</strong><p>用官方 Muse App 的同一个账号登录<a href="https://gadgets.muse.ai/settings/sdk-tokens">官方 SDK Token 页面</a>，同意条款，点 Generate token 并复制。回到 Muse Passport，在「设备 Token 设置」中保存到设备。重启后，在官方 Muse App 的「设置」→「设备」开启开发者模式并添加 Passport。</p></div>
   <footer>01 / 03　连接设备　·　截图为公开版 Android 界面示例</footer>
 </section>
 
@@ -79,6 +81,10 @@ a{color:#086057;text-decoration-thickness:1px}
         <li><span class="key">单击中键</span> 从回复页回首页，在首页双击中键进入设置。</li>
       </ol>
       <div class="box"><strong>录音在手机离线转写。</strong><br>手机把识别后的文字发送给 Muse。</div>
+      <figure class="firmware-screens">
+        <img src="firmware-home.png" alt="固件首页，显示 Muse 头像和名称">
+        <img src="firmware-reply.png" alt="固件回复页，左侧显示 Muse 头像">
+      </figure>
     </article>
     <figure class="card"><img class="screen" src="speech.png" alt="基础和高精度语音模型选择"><figcaption><h3>需要更精细的转写</h3>从首页打开「语音识别模型」。高精度模型约 240 MB，从上游下载，装好后可离线使用。</figcaption></figure>
   </div>
@@ -94,14 +100,14 @@ a{color:#086057;text-decoration-thickness:1px}
       <h3>有新版时怎么更新</h3>
       <p>App 和固件各自的卡片会显示「有新版本」。点卡片后查看更新日志，再开始下载或安装。</p>
       <h3>自己部署更新站</h3>
-      <p>在已装 Python 3 和 Docker Compose 的服务器下载 <a href="https://github.com/chenxicraft/muse-passport/blob/main/server/deploy.py">deploy.py</a>。把示例域名换成你的域名。</p>
+      <p>在已装 Python 3 和 Docker Compose 的服务器下载 <a href="https://github.com/chenxicraft/Muse-Passport-Chris/blob/main/server/deploy.py">deploy.py</a>。把示例域名换成你的域名。</p>
       <pre>python3 deploy.py --domain updates.example.org</pre>
       <p class="small">域名须指向服务器，并开放公网 80、443 端口。已有 HTTPS 代理可改用 <code>--http-port 18080</code>。</p>
       <p class="small">有配套的签名发布包时，加上 <code>--archive passport-site.tar.gz</code>。可以先启动空站，之后导入已签名的更新。</p>
     </article>
   </div>
   <div class="flow"><span>更新服务器</span><b>→</b><span>HTTPS 更新地址</span><b>→</b><span>App 显示可用版本</span></div>
-  <footer>03 / 03　版本更新　·　<a href="https://github.com/chenxicraft/muse-passport/blob/main/docs/DEPLOY.md">完整构建与部署文档</a></footer>
+  <footer>03 / 03　版本更新　·　<a href="https://github.com/chenxicraft/Muse-Passport-Chris/blob/main/docs/DEPLOY.md">完整构建与部署文档</a></footer>
 </section>
 </main>
 </body>
