@@ -7,7 +7,7 @@
 | 先做什么 | 怎么做 |
 | --- | --- |
 | **1. 刷 Passport 固件** | 设备用 USB 接电脑，把[刷机请求](#flash)发给 Codex。已经装好这一版固件，可以跳到第 2 步。 |
-| **2. 安装 App 并配对** | [下载 APK](https://github.com/chenxicraft/muse-passport/releases/latest/download/Muse-Passport.apk)，打开 App 点「连接设备」。 |
+| **2. 安装 App 并连接 Muse** | [下载 APK](https://github.com/chenxicraft/muse-passport/releases/latest/download/Muse-Passport.apk)，配对 Passport，再[设置 SDK Token](#sdk-token)并绑定 Muse 账号。 |
 | **3. 有新版本时更新** | 打开 App，点对应卡片的「有新版本」。公开版已经配置更新服务。 |
 
 <a id="flash"></a>
@@ -35,9 +35,28 @@ curl -fsSLo passport-install.py https://raw.githubusercontent.com/chenxicraft/mu
 
 </details>
 
-## 2. 安装 Android App 并配对
+## 2. 安装 Android App 并连接 Muse
 
-用手机 [下载 APK](https://github.com/chenxicraft/muse-passport/releases/latest/download/Muse-Passport.apk) 并安装。打开 App，点「连接设备」，按引导选中 Passport 并输入配对码。
+### 连接 Passport 蓝牙
+
+1. 在 Android 手机上[下载并安装 APK](https://github.com/chenxicraft/muse-passport/releases/latest/download/Muse-Passport.apk)，打开 Muse Passport，点「连接设备」。
+2. 打开 Passport 并靠近手机。点「开始搜索」，允许附近设备权限，再选择自己的 Passport。
+3. 在手机上输入 Passport 屏幕显示的六位蓝牙配对码。
+
+<img src="docs/images/home.png" width="220" alt="Muse Passport 首页的连接设备按钮"> <img src="docs/images/pair.png" width="220" alt="连接引导底部的开始搜索按钮">
+
+<a id="sdk-token"></a>
+
+### 生成并保存 Muse SDK Token
+
+首次绑定 Muse 账号需要 SDK Token。已绑定且能正常收发消息的设备可以跳过这一步。
+
+1. 打开 [Muse 官方 SDK Token 生成页面](https://gadgets.muse.ai/settings/sdk-tokens)，用官方 Muse App 里的同一个账号登录。
+2. 在 **Your tokens** 区域勾选同意 SDK 条款，点 **Generate token**，再点 **Copy** 复制以 `mgst_` 开头的完整 Token。手头已有同一账号的有效 Token，可以直接用。
+3. 回到 **Muse Passport**，打开「设备 Token 设置」→「设置 SDK token」，粘贴后点「保存到设备」。Passport 会自动重启。
+4. 在手机上打开**官方 Muse App**，进入「设置」→「设备」，开启「开发者模式」并点「添加设备」，选择自己的 `MuseGadget-…`。如果 Passport 提示确认，在设备上按一下中键。
+
+Muse Passport 显示绿色连接状态后，可以按住 Passport 中键说一句话，松手发送，确认设备收到回复。
 
 <details>
 <summary>用电脑一键安装 APK</summary>
@@ -54,6 +73,8 @@ curl -fsSLo passport-install.py https://raw.githubusercontent.com/chenxicraft/mu
 
 [GitHub 更新服务](https://chenxicraft.github.io/muse-passport/)已配置在公开版 App 中。有更新时，点固件或 App 卡片上的「有新版本」查看详情并安装。
 
+更新固件时保持手机和 Passport 靠近，设备接电或剩余电量至少 30%。校验完成后，Passport 会自动重启。
+
 <details>
 <summary>用自己的服务器一键部署更新服务</summary>
 
@@ -67,4 +88,17 @@ curl -fsSLo deploy.py https://raw.githubusercontent.com/chenxicraft/muse-passpor
 
 </details>
 
-[图文使用说明](docs/USE.md) · [PDF](docs/Muse-Passport-Guide.pdf) · [源码构建和部署](docs/DEPLOY.md) · [第三方许可证](THIRD_PARTY.md)
+## 使用说明
+
+| 按键 | 操作 |
+| --- | --- |
+| 按住中键，松手发送 | 手机离线转写录音，将文字发给 Muse。 |
+| 上键和下键 | 在首页打开对话。进入对话后，上键看较早内容，下键看较新内容。 |
+| 单击中键 | 从回复页回到首页。 |
+| 首页双击中键 | 打开 Passport 设置。 |
+
+想提高转写准确率，可在 Muse Passport 首页打开「语音识别模型」并下载高精度模型（约 240 MB）。下载完成后可离线使用。
+
+如果蓝牙已连接但 Muse 未连接，先打开一次官方 Muse App，再回到 Muse Passport 重试。首次使用时，确认已保存同一账号的 SDK Token，并在官方 Muse App 里添加了设备。
+
+[源码构建和部署](docs/DEPLOY.md) · [第三方许可证](THIRD_PARTY.md)

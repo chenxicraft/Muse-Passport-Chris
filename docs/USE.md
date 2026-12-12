@@ -11,7 +11,16 @@
 | <img src="images/home.png" width="240" alt="Muse Passport 首页，设备卡片上有连接设备按钮"> | <img src="images/pair.png" width="240" alt="准备连接 Passport 面板，底部有开始搜索按钮"> |
 | 点「连接设备」。 | 打开 Passport，放在手机旁边。点「开始搜索」，允许附近设备权限，选择设备并按提示输入配对码。 |
 
-在官方 Muse App 完成账号配置。若提示缺少 SDK token，在伴侣 App 的「设备 Token 设置」填入自己的 token。 [Muse SDK token 条款](https://gadgets.muse.ai/sdk-terms)
+### 生成 SDK Token 并绑定 Muse 账号
+
+首次绑定 Muse 账号需要 SDK Token。已绑定且能正常收发消息的设备可以跳过。
+
+1. 打开 [Muse 官方 SDK Token 生成页面](https://gadgets.muse.ai/settings/sdk-tokens)，用官方 Muse App 里的同一个账号登录。
+2. 在 **Your tokens** 区域勾选同意 SDK 条款，点 **Generate token**，再点 **Copy** 复制以 `mgst_` 开头的完整 Token。手头已有同一账号的有效 Token，可以直接用。
+3. 蓝牙配对后，打开 **Muse Passport** 首页的「设备 Token 设置」→「设置 SDK token」，粘贴并点「保存到设备」。Passport 会自动重启。
+4. 打开**官方 Muse App**，进入「设置」→「设备」，开启「开发者模式」并点「添加设备」，选择自己的 `MuseGadget-…`。设备提示确认时，按一下中键。
+
+Muse Passport 显示绿色连接状态后，按住中键说一句话，松手发送，确认 Passport 收到回复。
 
 ## 2. 说话、看回复和切换模型
 

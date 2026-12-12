@@ -10,11 +10,16 @@ main{max-width:1100px;margin:auto;padding:44px 26px}
 header{padding:32px 38px;border-radius:23px;background:#123337;color:#fff;margin-bottom:20px}
 header p{margin:7px 0;color:#d5ece6}h1{margin:0;font-size:46px;line-height:1.15}
 h2{margin:0 0 7px;font-size:23px}p{margin:5px 0 13px}section{border:1px solid #cedcda;border-radius:17px;background:white;padding:20px;margin:12px 0}
+h3{margin:18px 0 5px;font-size:17px}ol,ul{padding-left:1.5em}li+li{margin-top:6px}
 .number{font-size:13px;color:#096d61;font-weight:bold}.actions{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
 a{color:#075f53;font-weight:650}header a{color:#c6f5e6}
+.primary-link{display:inline-block;padding:7px 12px;border-radius:9px;background:#145f54;color:#fff;text-decoration:none}
 pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#eff5f4;padding:12px;border-radius:10px;margin:8px 0 12px}
 button{font:inherit;font-size:14px;font-weight:700;border:0;border-radius:9px;padding:7px 12px;background:#145f54;color:#fff;cursor:pointer}
 small{color:#405b5d}footer{margin:18px 0 0}
+.screens{display:grid;grid-template-columns:repeat(2,minmax(0,220px));gap:12px;margin:14px 0}
+.screens figure{margin:0}.screens img{display:block;width:100%;height:auto;border:1px solid #cedcda;border-radius:13px}
+.screens figcaption{margin-top:5px;font-size:13px;color:#405b5d}
 .flow{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
 .flow a{display:block;padding:13px 14px;background:#fff;border:1px solid #cedcda;border-radius:12px;text-decoration:none}
 .flow span{display:block;color:#405b5d;font-size:13px;margin-top:4px}
@@ -27,11 +32,10 @@ small{color:#405b5d}footer{margin:18px 0 0}
 <header>
   <h1>Muse Passport</h1>
   <p>为 FoloToy AI Passport 安装桥接固件，用 Android 语音转写和查看 Muse 回复。</p>
-  <a href="https://github.com/chenxicraft/muse-passport/blob/main/docs/USE.md">图文使用说明</a>
 </header>
 <nav class="flow" aria-label="快速开始">
   <a href="#firmware">1. 刷固件<span>USB 连接 Passport</span></a>
-  <a href="#android">2. 装 App 并配对<span>在 Android 上点「连接设备」</span></a>
+  <a href="#android">2. 装 App 并连接 Muse<span>蓝牙配对、设置 SDK Token</span></a>
   <a href="#updates">3. 有新版就更新<span>直接使用 GitHub 更新服务</span></a>
 </nav>
 <section id="firmware">
@@ -49,9 +53,28 @@ small{color:#405b5d}footer{margin:18px 0 0}
   </details>
 </section>
 <section id="android">
-  <div class="number">步骤 2</div><h2>安装 App 并配对</h2>
-  <p>在 Android 手机上下载 APK 并安装。打开 App 点「连接设备」。</p>
+  <div class="number">步骤 2</div><h2>安装 App 并连接 Muse</h2>
   <div class="actions"><a href="{{APK_PATH}}">下载 Android APK</a><small>App {{APP_VERSION}}</small></div>
+  <h3>连接 Passport 蓝牙</h3>
+  <ol>
+    <li>在 Android 手机上安装并打开 Muse Passport，点「连接设备」。</li>
+    <li>打开 Passport 并靠近手机。点「开始搜索」，允许附近设备权限，再选择自己的 Passport。</li>
+    <li>在手机输入 Passport 屏幕显示的六位蓝牙配对码。</li>
+  </ol>
+  <div class="screens">
+    <figure><img src="guide/home.png" alt="Muse Passport 首页的连接设备按钮" loading="lazy"><figcaption>在首页点「连接设备」</figcaption></figure>
+    <figure><img src="guide/pair.png" alt="连接引导底部的开始搜索按钮" loading="lazy"><figcaption>在连接引导点「开始搜索」</figcaption></figure>
+  </div>
+  <h3 id="sdk-token">生成并保存 Muse SDK Token</h3>
+  <p>首次绑定 Muse 账号需要 SDK Token。已绑定且能正常收发消息的设备可以跳过这一步。</p>
+  <a class="primary-link" href="https://gadgets.muse.ai/settings/sdk-tokens">打开 Muse 官方 SDK Token 生成页面</a>
+  <ol>
+    <li>在 Muse 官方页面用手机上官方 Muse App 的同一个账号登录。</li>
+    <li>在 <strong>Your tokens</strong> 区域勾选同意 SDK 条款，点 <strong>Generate token</strong>，再点 <strong>Copy</strong> 复制以 <code>mgst_</code> 开头的完整 Token。手头已有同一账号的有效 Token，可以直接用。</li>
+    <li>回到 <strong>Muse Passport</strong>，打开「设备 Token 设置」→「设置 SDK token」，粘贴后点「保存到设备」。Passport 会自动重启。</li>
+    <li>打开<strong>官方 Muse App</strong>，进入「设置」→「设备」，开启「开发者模式」并点「添加设备」，选择自己的 <code>MuseGadget-…</code>。如果 Passport 提示确认，在设备上按一下中键。</li>
+  </ol>
+  <p>Muse Passport 显示绿色连接状态后，按住中键说一句话，松手发送，确认 Passport 收到回复。</p>
   <details><summary>用电脑一键安装 APK</summary>
   <p>通过 USB 连接手机，开启 USB 调试并允许这台电脑。</p>
   <pre id="app">curl -fsSLo passport-install.py https://raw.githubusercontent.com/chenxicraft/muse-passport/main/tools/install.py &amp;&amp; python3 passport-install.py --app</pre>
@@ -61,12 +84,23 @@ small{color:#405b5d}footer{margin:18px 0 0}
 <section id="updates">
   <div class="number">按需使用</div><h2>更新 App 和 Passport</h2>
   <p>公开版已经配置本页的更新地址。有新版本时，在 App 点对应卡片查看并安装。</p>
+  <p>更新固件时保持手机和 Passport 靠近，设备接电或剩余电量至少 30%。校验完成后，Passport 会自动重启。</p>
   <details>
     <summary>一键部署自己的更新站</summary>
     <p>在装有 Python 3 和 Docker Compose 的服务器，把示例域名换成自己的域名。</p>
     <pre id="deploy">curl -fsSLo deploy.py https://raw.githubusercontent.com/chenxicraft/muse-passport/main/server/deploy.py &amp;&amp; python3 deploy.py --domain updates.example.org</pre>
     <div class="actions"><button data-copy="deploy">复制部署命令</button><a href="https://github.com/chenxicraft/muse-passport/blob/main/docs/DEPLOY.md">完整部署说明</a><a href="https://github.com/chenxicraft/muse-passport/releases/latest/download/passport-site.tar.gz">下载配套签名更新包</a></div>
   </details>
+</section>
+<section id="usage">
+  <h2>使用说明</h2>
+  <ul>
+    <li><strong>按住中键，松手发送。</strong>手机离线转写录音，将文字发给 Muse。</li>
+    <li><strong>按上键或下键打开对话。</strong>进入对话后，上键看较早内容，下键看较新内容。</li>
+    <li><strong>单击中键回到首页。</strong>在首页双击中键打开 Passport 设置。</li>
+  </ul>
+  <p>想提高转写准确率，可在 Muse Passport 首页打开「语音识别模型」并下载高精度模型（约 240 MB）。下载完成后可离线使用。</p>
+  <p>如果蓝牙已连接但 Muse 未连接，先打开一次官方 Muse App，再回到 Muse Passport 重试。首次使用时，确认已保存同一账号的 <a href="#sdk-token">SDK Token</a>，并在官方 Muse App 里添加了设备。</p>
 </section>
 <footer><a href="https://github.com/chenxicraft/muse-passport">GitHub 源码与文档</a></footer>
 </main>

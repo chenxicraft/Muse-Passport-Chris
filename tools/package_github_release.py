@@ -73,6 +73,10 @@ def main():
                        "FIRMWARE": firmware["version"]}.items():
         source = source.replace("{{" + key + "}}", html.escape(value))
     (site / "index.html").write_text(source, encoding="utf-8")
+    guide = site / "guide"
+    guide.mkdir()
+    for screenshot in ("home.png", "pair.png"):
+        shutil.copyfile(ROOT / "docs/images" / screenshot, guide / screenshot)
     (site / ".nojekyll").touch()
 
 

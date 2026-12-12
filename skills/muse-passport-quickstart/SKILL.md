@@ -25,7 +25,7 @@ curl -fsSLo passport-install.py https://raw.githubusercontent.com/chenxicraft/mu
 curl -fsSLo passport-install.py https://raw.githubusercontent.com/chenxicraft/muse-passport/main/tools/install.py && python3 passport-install.py --app
 ```
 
-多台设备时用 `--serial` 指定用户确认的目标。用 `--app --download-only` 只获取 APK。安装后打开 App 点「连接设备」完成配对。若需要 SDK token，请用户在 App 的对应设置自行填写。
+多台设备时用 `--serial` 指定用户确认的目标。用 `--app --download-only` 只获取 APK。安装后打开 App 点「连接设备」完成蓝牙配对。首次绑定 Muse 时，请用户到 [Muse 官方 SDK Token 页面](https://gadgets.muse.ai/settings/sdk-tokens) 用 Muse App 的同一账号生成 Token，在 Muse Passport 首页的「设备 Token 设置」自行保存，再在官方 Muse App 的「设置」→「设备」开启开发者模式并添加设备。请用户直接在 App 输入 Token。
 
 ## 更新和恢复
 
