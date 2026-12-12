@@ -1,0 +1,12 @@
+{
+  "target": "folotoy-passport-esp32c3",
+  "build": 21,
+  "version": "1.0.5-ota.21",
+  "size": 3018752,
+  "sha256": "624fcdc914d36cce7a26fd2e4112a38c56b81cc5ae0a9c0fa7952a780718724d",
+  "image": "images/624fcdc914d36cce7a26fd2e4112a38c56b81cc5ae0a9c0fa7952a780718724d.bin",
+  "signedManifest": "latest.bin",
+  "notes": [
+    "通用头像版。支持离线文字转写桥接、按键阅读和签名更新。"
+  ]
+}

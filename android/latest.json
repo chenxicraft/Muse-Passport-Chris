@@ -1,0 +1,12 @@
+{
+  "package": "org.musepassport.companion",
+  "versionCode": 32,
+  "version": "1.0.23",
+  "apkPath": "android/b0be849a499c4dd79b0b6d9d54c6b9145eb7d72c8320633605b4cc528653931a.apk",
+  "sha256": "b0be849a499c4dd79b0b6d9d54c6b9145eb7d72c8320633605b4cc528653931a",
+  "size": 96878515,
+  "signedManifest": "android/latest.bin",
+  "notes": [
+    "公开安装包内置 GitHub 更新地址。"
+  ]
+}
