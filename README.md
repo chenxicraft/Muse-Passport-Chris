@@ -14,7 +14,7 @@
 
 ## 1. 一键刷入固件
 
-用 USB 数据线把 **FoloToy AI Passport（ESP32-C3）** 接到电脑。复制下面的命令，按提示输入实际串口。电脑需要 Python 3.9 或以上。
+用 USB 数据线把 **FoloToy AI Passport（ESP32-C3）** 接到电脑。在装有 Python 3.10 或以上的 macOS 或 Linux 电脑上运行下面的命令，按提示输入实际串口。
 
 ```bash
 curl -fsSLo passport-install.py https://raw.githubusercontent.com/chenxicraft/muse-passport/main/tools/install.py && python3 passport-install.py --firmware

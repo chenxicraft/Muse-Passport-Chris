@@ -145,6 +145,8 @@ def main():
     parser.add_argument("--download-only", action="store_true", help="Get verified files without writes to devices")
     parser.add_argument("--output", type=Path, default=Path("passport-downloads"), help="Directory for --download-only")
     args = parser.parse_args()
+    if args.firmware and not args.download_only and sys.version_info < (3, 10) and not shutil.which("esptool"):
+        parser.error("Flashing requires Python 3.10 or later to install esptool automatically.")
     if args.firmware and not args.download_only and not args.port:
         if not sys.stdin.isatty():
             parser.error("Identify the actual Passport USB serial port and pass --port before flashing.")
