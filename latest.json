@@ -1,12 +1,12 @@
 {
   "target": "folotoy-passport-esp32c3",
-  "build": 22,
-  "version": "1.0.5-ota.22",
+  "build": 23,
+  "version": "1.0.5-ota.23",
   "size": 3215360,
-  "sha256": "24d7cdd8e5c6970fafdba3af0022a7199359878b49d9fde336fd3f9e9fb1807c",
-  "image": "images/24d7cdd8e5c6970fafdba3af0022a7199359878b49d9fde336fd3f9e9fb1807c.bin",
+  "sha256": "1c6768ddb0b751c6fa144c47b04bdcba79efcb1822bf913b2829f751aa9ec226",
+  "image": "images/1c6768ddb0b751c6fa144c47b04bdcba79efcb1822bf913b2829f751aa9ec226.bin",
   "signedManifest": "latest.bin",
   "notes": [
-    "首页和回复页采用 Muse 头像，首页名牌显示 Muse。"
+    "长回复和新消息从开头显示，按下键继续阅读。"
   ]
 }

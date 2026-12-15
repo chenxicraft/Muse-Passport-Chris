@@ -1,13 +1,12 @@
 {
   "package": "org.musepassport.companion",
-  "versionCode": 33,
-  "version": "1.0.24",
-  "apkPath": "android/724fdabe764be6b4e10f7d149854bdfb4a1d2e424310e5b093fc530fc843d0f8.apk",
-  "sha256": "724fdabe764be6b4e10f7d149854bdfb4a1d2e424310e5b093fc530fc843d0f8",
-  "size": 97055083,
+  "versionCode": 34,
+  "version": "1.0.25",
+  "apkPath": "android/9b0dd5fbdc6f093dfc400f080b3134e9a326c8792c9148cf7a13102d75bdb6e5.apk",
+  "sha256": "9b0dd5fbdc6f093dfc400f080b3134e9a326c8792c9148cf7a13102d75bdb6e5",
+  "size": 97055091,
   "signedManifest": "android/latest.bin",
   "notes": [
-    "公开版头像和桌面图标采用 Muse 形象。",
-    "公开更新服务迁移到 Muse-Passport-Chris。"
+    "提问占满一屏时，优先在首屏显示新回复的开头。"
   ]
 }
