@@ -21,8 +21,8 @@ python android/tools/setup_signing.py
 ```bash
 python android/tools/prepare_sensevoice.py
 python android/tools/prepare_text_model.py
-bash android/tools/build.sh -PpassportVersionName=1.0.24 -PpassportVersionCode=33 :app:assembleRelease
-PASSPORT_PROJECT_VERSION=1.0.5-ota.22 bash esp32/tools/passport.sh release-build
+bash android/tools/build.sh -PpassportVersionName=1.0.25 -PpassportVersionCode=34 :app:assembleRelease
+PASSPORT_PROJECT_VERSION=1.0.5-ota.23 bash esp32/tools/passport.sh release-build
 ```
 
 Android APK 位于 `android/app/build/outputs/apk/release/app-release.apk`。默认应用 ID 为 `org.musepassport.companion`。自定义 ID 请在 Gradle 参数中设置 `-PpassportApplicationId=...`，并在生成清单时传入同一个 `--apk-package`。之后升级保持 ID 和签名一致。

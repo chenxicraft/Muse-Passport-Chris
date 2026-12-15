@@ -17,7 +17,7 @@
 #define BODY_MAX 1536
 #define LEGACY_QUOTE_MAX 110
 #define READER_PAGE_LIMIT 20000
-#define FOLLOW_LATEST_PAGE (-1)
+#define OPENING_PAGE (-1)
 #define POLL_US 2000000
 #define TIMEOUT_US 6000000
 #define REFRESH_US (180LL * 1000000)
@@ -147,9 +147,11 @@ static void reader_task(void *arg)
                     portENTER_CRITICAL(&s_lock);
                     if (gen == s_reader.generation && rev == s_reader.revision) {
                         s_reader.page = page;
-                        // The phone clamps a page if the conversation layout changed.
-                        // Use the page we actually received for the next button press.
-                        if (s_reader.desired >= 0) s_reader.desired = page.page;
+                        // Keep requesting the opening while only the question is available.
+                        // Once the reply appears, hold the displayed page until the user moves.
+                        if (s_reader.desired != OPENING_PAGE || (page.assistant && page.text[0])) {
+                            s_reader.desired = page.page;
+                        }
                     }
                     portEXIT_CRITICAL(&s_lock);
                 }
@@ -163,10 +165,8 @@ static void reader_task(void *arg)
             int cols, lines;
             muse_state_page(&cols, &lines);
             encode_note(note, encoded);
-            // Both bridge layouts clamp an out-of-range request to the latest page.
-            int requested_page = desired == FOLLOW_LATEST_PAGE ? READER_PAGE_LIMIT : desired;
             snprintf(path, sizeof(path), "/passport/reader?note=%s&page=%d&cols=%d&lines=%d&stride=1&layout=chat",
-                     encoded, requested_page, cols, lines);
+                     encoded, desired, cols, lines);
             if (message[0] && offset != UINT32_MAX) {
                 encode_note(message, encoded_message);
                 size_t n = strlen(path);
@@ -223,7 +223,7 @@ void muse_passport_reader_note(const char *identifier)
     s_reader.hidden = false;
     s_reader.incoming = false;
     memset(&s_reader.page, 0, sizeof(s_reader.page));
-    s_reader.desired = FOLLOW_LATEST_PAGE;
+    s_reader.desired = OPENING_PAGE;
     s_reader.refresh_until = esp_timer_get_time() + REFRESH_US;
     portEXIT_CRITICAL(&s_lock);
 }
@@ -231,13 +231,14 @@ void muse_passport_reader_note(const char *identifier)
 void muse_passport_reader_step(int direction)
 {
     portENTER_CRITICAL(&s_lock);
+    bool was_following = s_reader.following;
     s_reader.following = false;
     bool reopening = s_reader.hidden;
     s_reader.hidden = false;
     s_reader.refresh_until = esp_timer_get_time() + REFRESH_US;
     int desired = s_reader.desired;
     if (reopening) {
-        if (s_reader.page.pages && (desired != FOLLOW_LATEST_PAGE || s_reader.message[0])) {
+        if (s_reader.page.pages && desired != OPENING_PAGE) {
             desired = s_reader.page.page;
         }
     } else if (s_reader.page.pages) {
@@ -250,13 +251,10 @@ void muse_passport_reader_step(int direction)
             && s_reader.page.question[0] && strlen(s_reader.page.question) < LEGACY_QUOTE_MAX - 3) {
             at = s_reader.page.page;
         }
-        if (direction > 0 && at >= s_reader.page.pages - 1) {
-            desired = FOLLOW_LATEST_PAGE;
-        } else if (at >= 0 || desired != FOLLOW_LATEST_PAGE) {
-            desired = at < 0 ? 0 : at;
-        }
+        if (at >= 0 && at < s_reader.page.pages) desired = at;
+        else if (desired != OPENING_PAGE) desired = s_reader.page.page;
     }
-    if (reopening || desired != s_reader.desired) s_reader.revision++;
+    if (reopening || was_following || desired != s_reader.desired) s_reader.revision++;
     s_reader.desired = desired;
     portEXIT_CRITICAL(&s_lock);
     muse_state_poke();
@@ -279,7 +277,7 @@ bool muse_passport_reader_incoming(const char *note, const char *preview)
     s_reader.hidden = false;
     s_reader.incoming = true;
     s_reader.following = false;
-    s_reader.desired = FOLLOW_LATEST_PAGE;
+    s_reader.desired = OPENING_PAGE;
     s_reader.refresh_until = esp_timer_get_time() + REFRESH_US;
     memset(&s_reader.page, 0, sizeof(s_reader.page));
     strlcpy(s_reader.page.text, preview, sizeof(s_reader.page.text));
@@ -326,7 +324,6 @@ uint32_t muse_passport_reader_speech_begin(const char *note, const char *message
         strlcpy(s_reader.message, message, sizeof(s_reader.message));
         s_reader.offset = UINT32_MAX;
         s_reader.following = true;
-        s_reader.desired = FOLLOW_LATEST_PAGE;
         s_reader.revision++;
         s_reader.refresh_until = esp_timer_get_time() + REFRESH_US;
     }
@@ -340,9 +337,6 @@ void muse_passport_reader_speech_position(uint32_t generation, uint32_t offset)
     if (generation == s_reader.generation && s_reader.message[0]
         && offset != UINT32_MAX && s_reader.offset != offset) {
         s_reader.offset = offset;
-        if (s_reader.following) {
-            s_reader.desired = FOLLOW_LATEST_PAGE;
-        }
         /* Finish the current query, then fetch the latest position. Cancelling
          * on every short sentence could prevent any response from arriving. */
         s_reader.refresh_until = esp_timer_get_time() + REFRESH_US;
@@ -362,7 +356,6 @@ void muse_passport_reader_resume(void)
 {
     portENTER_CRITICAL(&s_lock);
     s_reader.following = true;
-    s_reader.desired = FOLLOW_LATEST_PAGE;
     s_reader.revision++;
     s_reader.refresh_until = esp_timer_get_time() + REFRESH_US;
     portEXIT_CRITICAL(&s_lock);

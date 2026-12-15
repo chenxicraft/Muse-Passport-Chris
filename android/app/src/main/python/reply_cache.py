@@ -241,6 +241,9 @@ def chat_snapshot(question, reply, cols, lines, selected, spoken_at, ready, trun
     pages = max(1, count - lines + 1) if count else 0
     if spoken_at is not None:
         selected = boundary + max(0, bisect_right(reply_starts, spoken_at) - 1)
+    elif selected < 0 and reply_lines and boundary >= lines:
+        # Keep nearby question context when its full text would hide the reply.
+        selected = boundary - lines // 2
     selected = max(0, min(pages - 1, selected))
     end = selected + lines
     user = user_lines[selected:end]

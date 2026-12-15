@@ -19,8 +19,8 @@ android {
         targetSdk 35
         buildConfigField 'String', 'PASSPORT_UPDATE_SERVER', groovy.json.JsonOutput.toJson(updateServer)
         buildConfigField 'String', 'PASSPORT_RELEASE_PUBLIC_KEY', '"' + updatePublicKey + '"'
-        versionCode Integer.parseInt(providers.gradleProperty('passportVersionCode').getOrElse('33'))
-        versionName providers.gradleProperty('passportVersionName').getOrElse('1.0.24')
+        versionCode Integer.parseInt(providers.gradleProperty('passportVersionCode').getOrElse('34'))
+        versionName providers.gradleProperty('passportVersionName').getOrElse('1.0.25')
         ndk { abiFilters 'arm64-v8a' }
     }
     signingConfigs {

@@ -181,8 +181,12 @@ class ContinuousReaderTest(unittest.TestCase):
         question = [f'问题第{i}行' for i in range(1, 7)]
         reply = [f'回复第{i}行' for i in range(1, 8)]
         cache.note('note', transcript='\n'.join(question))
-        cache._row('r', 'message.assistant', '\n'.join(reply), True, 'note')
         self.assertEqual(self.chat(cache)['text'].splitlines(), question[:4])
+        cache._row('r', 'message.assistant', '\n'.join(reply), True, 'note')
+        opening = self.chat(cache)
+        self.assertEqual(opening['question'].splitlines(), question[-2:])
+        self.assertEqual(opening['text'].splitlines(), reply[:2])
+        self.assertEqual(self.chat(cache, opening['page'] + 1)['text'].splitlines(), reply[:3])
         last = self.chat(cache, 1000)['page']
         for index in range(last + 1):
             window = self.chat(cache, index)

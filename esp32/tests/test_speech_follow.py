@@ -21,9 +21,16 @@ class SpeechFollowTest(unittest.TestCase):
         pages = [cache.reader_page(f'/passport/reader?note=note&page={n}&cols=12&lines=7').decode() for n in range(5)]
         chat = ReplyCache()
         chat.note('chat', transcript='问题一\n问题二\n问题三\n问题四')
+        question = chat.reader_page('/passport/reader?note=chat&page=-1&cols=12&lines=7&layout=chat').decode()
         chat._row('answer', 'message.assistant', '回复一\n回复二\n回复三\n回复四\n回复五', True, 'chat')
         pages += [chat.reader_page(f'/passport/reader?note=chat&page={n}&cols=12&lines=7&layout=chat').decode()
                   for n in range(3)]
+        inbox = ReplyCache()
+        inbox.note('inbox:notice')
+        inbox.note_ids.add('notice')
+        inbox._row('notice', 'message.assistant', '\n'.join(f'消息第{n}行' for n in range(1, 10)), True, '')
+        pages += [inbox.reader_page(f'/passport/reader?note=inbox:notice&page={n}&cols=12&lines=7&layout=chat').decode()
+                  for n in range(3)] + [question]
         reader = re.sub(r'^#include .*$', '', (MUSE / 'muse_passport_reader.c').read_text(), flags=re.M)
         speech = (MUSE / 'muse_speech.c').read_text()
         play = speech[speech.index('static void play('):speech.index('void muse_speech_init')]
@@ -80,6 +87,9 @@ static size_t repro_strlcpy(char *dst,const char *src,size_t cap){size_t n=strle
 
 static const char *cached_pages[5];
 static const char *chat_pages[3];
+static const char *inbox_pages[3];
+static const char *question_page;
+static bool awaiting_reply;
 static bool delayed;
 static int last_page=4;
 static int chat_last_page=1;
@@ -92,14 +102,15 @@ static int64_t muse_link_req_open(const char *verb,const char *path,void *header
  void(*cb)(void*,int,const uint8_t*,size_t,bool),void *ctx){
  assert(strstr(path,"layout=chat"));
  bool chat=strstr(path,"?note=chat&")!=NULL;
+ bool inbox=strstr(path,"?note=inbox%3Anotice&")!=NULL;
  int selected=atoi(strstr(path,"page=")+5);
  const char *offset=strstr(path,"offset=");
  if(offset)selected=1+atoi(offset+7)/84;
- if(selected<0)selected=chat?0:1;
- int limit=chat?chat_last_page:last_page;
+ if(selected<0)selected=chat||inbox?0:1;
+ int limit=inbox?2:chat?chat_last_page:last_page;
  if(selected>limit)selected=limit;
  assert(selected<5);requests++;
- const char *body=chat?chat_pages[selected]:cached_pages[selected];
+ const char *body=inbox?inbox_pages[selected]:chat?(awaiting_reply?question_page:chat_pages[selected]):cached_pages[selected];
  if(delayed){pending_cb=cb;pending_ctx=ctx;pending_body=body;pending_tick=reader_ticks+4;}
  else cb(ctx,200,(const uint8_t*)body,strlen(body),true);
  return requests;
@@ -151,13 +162,15 @@ static void reader_tick(void){
  if(reader_ticks==5)assert(s_reader.page.role_page==2);
 }
 int main(int argc,char **argv){
- assert(argc==9);for(int i=0;i<5;i++)cached_pages[i]=argv[i+1];
+ assert(argc==13);for(int i=0;i<5;i++)cached_pages[i]=argv[i+1];
  for(int i=0;i<3;i++)chat_pages[i]=argv[i+6];
+ for(int i=0;i<3;i++)inbox_pages[i]=argv[i+9];
+ question_page=argv[12];
  muse_passport_reader_note("note");poll_reader();
- assert(s_reader.page.page==4 && s_reader.page.role_page==4);
+ assert(s_reader.page.page==1 && s_reader.page.role_page==1 && s_reader.page.question[0]);
  reader_generation=muse_passport_reader_speech_begin("note","reply");
  muse_speech_buffer_begin(&buffer,7);busy=true;push_frames();
- poll_reader();assert(s_reader.page.role_page==4); // BLE receipt alone cannot turn a page.
+ poll_reader();assert(s_reader.page.role_page==1); // BLE receipt alone cannot turn a page.
  play((void*)(uintptr_t)7);
  assert(decoded==120 && terminal_state==2 && played_states>0);
  poll_reader();assert(s_reader.page.role_page==3);
@@ -180,7 +193,10 @@ int main(int argc,char **argv){
  assert(requests-before<=13); // Queries finish instead of being cancelled on each sentence.
  muse_passport_reader_note("next");
  muse_passport_reader_speech_position(reader_generation,168);assert(s_reader.offset==UINT32_MAX && !s_reader.message[0]);
- poll_reader();assert(s_reader.page.page==4);
+ poll_reader();assert(s_reader.page.page==1);
+ for(int page=2;page<=4;page++){
+  muse_passport_reader_step(1);poll_reader();assert(s_reader.page.page==page);
+ }
  for(int page=3;page>=1;page--){
   muse_passport_reader_step(-1);poll_reader();assert(s_reader.page.page==page);
  }
@@ -193,21 +209,24 @@ int main(int argc,char **argv){
  muse_passport_reader_step(-1);poll_reader();assert(s_reader.page.page==1 && s_reader.page.assistant);
  memset(s_reader.page.question,'a',110);s_reader.page.question[110]=0;
  muse_passport_reader_step(-1);poll_reader();assert(s_reader.page.page==0 && !s_reader.page.assistant);
- muse_passport_reader_note("chat");poll_reader();
- assert(s_reader.page.chat_layout && s_reader.page.page==1 && s_reader.page.assistant && strstr(s_reader.page.text,"回复四"));
- muse_passport_reader_step(-1);poll_reader();
- assert(s_reader.page.page==0 && s_reader.page.assistant && s_reader.page.question[0]);
+ awaiting_reply=true;muse_passport_reader_note("chat");poll_reader();
+ assert(s_reader.desired==OPENING_PAGE && !s_reader.page.assistant);
+ awaiting_reply=false;poll_reader();
+ assert(s_reader.page.chat_layout && s_reader.page.page==0 && s_reader.page.assistant && s_reader.page.question[0]);
+ assert(!strncmp(s_reader.page.text,"回复一",strlen("回复一")));
  chat_last_page=2;poll_reader();
  assert(s_reader.page.page==0); // An update must not pull someone away from an older page.
  muse_passport_reader_step(1);poll_reader();assert(s_reader.page.page==1);
  muse_passport_reader_step(1);poll_reader();
- assert(s_reader.page.page==2 && s_reader.desired==FOLLOW_LATEST_PAGE && strstr(s_reader.page.text,"回复五"));
+ assert(s_reader.page.page==2 && s_reader.desired==2 && strstr(s_reader.page.text,"回复五"));
  muse_passport_reader_step(1);poll_reader();assert(s_reader.page.page==2);
  muse_passport_reader_home();muse_passport_reader_step(-1);poll_reader();assert(s_reader.page.page==2);
  asleep=true;muse_passport_reader_home();
  assert(muse_passport_reader_incoming("inbox:notice","Muse，新消息"));
  assert(!asleep && !muse_passport_reader_at_home() && muse_passport_reader_page(NULL));
  assert(!strcmp(s_reader.note,"inbox:notice") && s_reader.page.assistant);
+ poll_reader();assert(s_reader.page.page==0 && strstr(s_reader.page.text,"消息第1行"));
+ muse_passport_reader_step(1);poll_reader();assert(s_reader.page.page==1 && strstr(s_reader.page.text,"消息第8行"));
  puts("Actual playback advanced pages; receipt, manual pause, resume and stale-turn isolation passed");
 }
 '''
